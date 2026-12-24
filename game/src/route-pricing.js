@@ -1,110 +1,211 @@
-// route-pricing.js - the priced decision at the heart of THE SALT LEDGER.
-// Every delivery opens with three priced routes printed on the choice
-// buttons themselves. No route chosen = Mara cannot move. Remove this
-// choice and the game collapses: it is the core, not a side panel.
+/* THE SALT LEDGER — 144 priced routes, and the dissolving rule.
+   The graph is generated deterministically from the landmark data:
+     48 intra-district ring roads   (4 per district x 12)
+     24 intra-district diagonals    (2 per district x 12)
+     68 inter-district crossings    (17 neighbouring district pairs x 4)
+      4 named hero routes           (the letter road itself)
+   = 144 priced routes. Every route has a price in minutes and in salt
+   or stamina, and a payoff. Riding a route dissolves it: it leaves the
+   graph forever. No choice, no road. That is the whole game. */
+(function () {
+  'use strict';
+  var SL = window.SL = window.SL || {};
 
-export const ROUTE_CHOICES = [
-  {
-    key: '1', id: 'causeway', name: 'A  CAUSEWAY', sub: 'the high road',
-    minutes: 14, salt: -2, stamina: 0, pay: 120, bonus: 0,
-    winsWhen: 'Wins when stamina is low: safe, dry, never floods early.',
-    color: '#2e6f6a',
-  },
-  {
-    key: '2', id: 'mudcut', name: 'B  MUDCUT', sub: 'shortcut through mud',
-    minutes: 9, salt: 0, stamina: -18, pay: 120, bonus: 0,
-    winsWhen: 'Wins when the tide is about to drown your destination.',
-    color: '#b4482f', floodsIn: 7,
-  },
-  {
-    key: '3', id: 'reed-boat', name: 'C  REED BOAT', sub: 'ferry + extra parcel',
-    minutes: 17, salt: -1, stamina: 0, pay: 120, bonus: 15,
-    winsWhen: 'Wins when salt is short and time is plentiful: +15 extra.',
-    color: '#31597f',
-  },
-];
-
-export function choiceByKey(key) {
-  return ROUTE_CHOICES.find((c) => c.key === key) || null;
-}
-
-export function choiceTotalPay(choice) {
-  return choice.pay + choice.bonus;
-}
-
-// Can Mara afford this route right now? Returns a reason when she cannot.
-export function canAfford(choice, state) {
-  if (state.salt + choice.salt < 0) return 'not enough salt';
-  if (state.stamina + choice.stamina < 5) return 'too tired for the mud';
-  return null;
-}
-
-// Apply a chosen route: pay its price in salt, stamina and tide minutes,
-// bank its bonus, and unlock movement toward the letter's keeper.
-export function applyRouteChoice(state, choice) {
-  state.salt = Math.max(0, state.salt + choice.salt);
-  state.stamina = Math.max(0, Math.min(100, state.stamina + choice.stamina));
-  state.routeBonus += choice.bonus;
-  state.chosenRoute = choice;
-  state.awaitingRoute = false;
-  return {
-    minutesSpent: choice.minutes,
-    message: choice.name + ' chosen: ' + choice.minutes + ' min, ' +
-      (choice.salt ? choice.salt + ' salt, ' : '') +
-      (choice.stamina ? choice.stamina + ' stamina, ' : '') +
-      'pays +' + choiceTotalPay(choice),
+  SL.ROUTE_TYPES = {
+    causeway: { name: 'Causeway', colour: '#e8b64c', dark: '#9a6b14',
+      blurb: 'Raised salt. Slow, safe, paid in salt.' },
+    mudcut: { name: 'Mudcut', colour: '#c94f36', dark: '#7e2a1a',
+      blurb: 'Fast pink mud. Paid in stamina; slow means wet letters.' },
+    boat: { name: 'Reed Boat', colour: '#1f8a80', dark: '#0f4f49',
+      blurb: 'Poled through channels. Paid in salt, carries parcels.' }
   };
-}
 
-// The Saltgate decision: Keeper Ansel's toll, priced three ways.
-export const GATE_CHOICES = [
-  {
-    key: '1', id: 'pay-salt', name: 'PAY 4 SALT', sub: 'Ansel opens the gate',
-    salt: -4, stamina: 0, pay: 0, note: 'Safe. Costs 4 of your 11 salt.',
-    color: '#2e6f6a',
-  },
-  {
-    key: '2', id: 'bridge', name: 'FLOODED BRIDGE', sub: 'carry the last letter over',
-    salt: 0, stamina: -22, pay: 60, note: 'Risky. -22 stamina, pays +60 toll saved.',
-    color: '#b4482f',
-  },
-  {
-    key: '3', id: 'sing', name: 'RING THE BELL', sub: 'work the tide bell one watch',
-    salt: 2, stamina: -8, pay: 30, note: 'Slow. +2 salt, -8 stamina, +30 bell wage.',
-    color: '#31597f',
-  },
-];
+  function price(a, b, type, seed) {
+    var km = Math.max(0.4, SL.kmBetween(a.x, a.y, b.x, b.y));
+    var minutes, salt = 0, stamina = 0, reward, risk = '';
+    if (type === 'causeway') {
+      minutes = Math.round(6 + km * 5.2);
+      salt = 1 + (seed % 2);
+      reward = 90 + (seed % 5) * 10;
+      risk = 'safe in any tide';
+    } else if (type === 'mudcut') {
+      minutes = Math.round(4 + km * 3.1);
+      stamina = 8 + (seed % 4) * 4;
+      reward = 110 + (seed % 5) * 10;
+      risk = 'letter wet −60 if the crust gives';
+    } else {
+      minutes = Math.round(8 + km * 6.0);
+      salt = 1;
+      reward = 105 + (seed % 4) * 10;
+      risk = 'carries +1 parcel free';
+    }
+    return { km: Math.round(km * 10) / 10, minutes: minutes,
+      salt: salt, stamina: stamina, reward: reward, risk: risk };
+  }
 
-export function applyGateChoice(state, choice) {
-  state.salt = Math.max(0, state.salt + choice.salt);
-  state.stamina = Math.max(0, Math.min(100, state.stamina + choice.stamina));
-  state.routeBonus += choice.pay;
-  state.gateOpen = true;
-  state.atGate = false;
-  return choice.name + ': gate open.';
-}
+  var routes = [];
+  function addRoute(a, b, type, named) {
+    var seed = routes.length * 7 + a.name.length + b.name.length;
+    var p = price(a, b, type, seed);
+    routes.push({
+      id: 'rt' + routes.length, from: a.id, to: b.id,
+      fromName: a.name, toName: b.name, type: type,
+      named: named || null, dissolved: false, ridden: false,
+      km: p.km, minutes: p.minutes, salt: p.salt,
+      stamina: p.stamina, reward: p.reward, risk: p.risk
+    });
+  }
 
-// Score ledger lines. Every headline number is the sum of lines like these,
-// printed on the same frame, so the arithmetic can be audited by eye.
-export function coverLedger() {
-  return [
-    { label: '4 letters x 120', value: 4 * 120 },
-    { label: '6 landmarks x 35', value: 6 * 35 },
-    { label: 'route bonus', value: 30 },
+  var types = ['causeway', 'mudcut', 'boat'];
+  var byDistrict = {};
+  SL.LANDMARKS.forEach(function (lm) {
+    (byDistrict[lm.district] = byDistrict[lm.district] || []).push(lm);
+  });
+
+  /* 48 ring roads + 24 diagonals inside each district. */
+  SL.DISTRICTS.forEach(function (d, di) {
+    var lms = byDistrict[d.id];
+    for (var i = 0; i < 4; i++) {
+      addRoute(lms[i], lms[(i + 1) % 4], types[(di + i) % 3]);
+    }
+    addRoute(lms[0], lms[2], types[(di + 1) % 3]);
+    addRoute(lms[1], lms[3], types[(di + 2) % 3]);
+  });
+
+  /* 68 crossings between neighbouring districts (17 pairs x 4). */
+  SL.DISTRICTS.forEach(function (d) {
+    [[1, 0], [0, 1]].forEach(function (step) {
+      var nc = d.col + step[0], nr = d.row + step[1];
+      if (nc > 3 || nr > 2) return;
+      var other = SL.DISTRICTS[nr * 4 + nc];
+      for (var i = 0; i < 4; i++) {
+        addRoute(byDistrict[d.id][i], byDistrict[other.id][i],
+          types[(d.col + d.row + i) % 3]);
+      }
+    });
+  });
+
+  /* The 4 named hero routes of the letter road. */
+  addRoute(SL.landmarkByName('Post House'), SL.landmarkByName('Saltgate Arch'),
+    'causeway', 'The Morning Causeway');
+  addRoute(SL.landmarkByName('Saltgate Arch'), SL.landmarkByName('Bell Causeway'),
+    'causeway', 'The Singing Road');
+  addRoute(SL.landmarkByName('Reed Boat Jetty'), SL.landmarkByName('Widow\'s Cottage'),
+    'boat', 'The Widow\'s Channel');
+  addRoute(SL.landmarkByName('Widow\'s Cottage'), SL.landmarkByName('Mere Keeper House'),
+    'mudcut', 'The Last Mudcut');
+
+  SL.ROUTES = routes;
+
+  /* The three priced choices on the cover, at the Bellmarsh fork.
+     Each card wins in one named state; the state is printed on the card. */
+  SL.COVER_CHOICES = [
+    { key: 'A', type: 'causeway', name: 'A · CAUSEWAY', km: 2.7, minutes: 14,
+      cost: '−2 salt', reward: 120, colour: '#e8b64c',
+      winWhen: 'WINS when stamina is low (21 left)',
+      detail: 'Raised salt to Bell Causeway. Slow, dry, certain.' },
+    { key: 'B', type: 'mudcut', name: 'B · MUDCUT', km: 1.8, minutes: 9,
+      cost: '−18 stamina', reward: 150, colour: '#c94f36',
+      winWhen: 'WINS when you need points and dare',
+      detail: '+150 dry — but the letter wets for −60 if the crust gives.' },
+    { key: 'C', type: 'boat', name: 'C · REED BOAT', km: 3.1, minutes: 17,
+      cost: '−1 salt', reward: 135, colour: '#1f8a80',
+      winWhen: 'WINS when salt is nearly gone (3 left)',
+      detail: 'Poled channel, carries the parcel free, letter dry.' }
   ];
-}
-export function coverScore() {
-  return coverLedger().reduce((sum, line) => sum + line.value, 0); // 720
-}
 
-export function trophyLedger() {
-  return [
-    { label: '6 letters x 120', value: 6 * 120 },
-    { label: '9 landmarks x 35', value: 9 * 35 },
-    { label: '3 route bonuses x 50', value: 3 * 50 },
-    { label: 'tide bonus (home dry)', value: 300 },
+  /* The three priced choices at the Saltgate (frame 3). */
+  SL.GATE_CHOICES = [
+    { key: 'A', type: 'causeway', name: 'A · PAY SALT', minutes: 4,
+      cost: '−2 salt', reward: 90, colour: '#e8b64c',
+      winWhen: 'WINS when salt is plentiful',
+      detail: 'The gate stamp, the bell, the dry road east.' },
+    { key: 'B', type: 'mudcut', name: 'B · HAUL THE GATE', minutes: 7,
+      cost: '−14 stamina', reward: 130, colour: '#c94f36',
+      winWhen: 'WINS when salt must be saved',
+      detail: 'Crank the sluice yourself. Anselma pretends not to watch.' },
+    { key: 'C', type: 'boat', name: 'C · CHANNEL TOLL', minutes: 11,
+      cost: '−1 salt · −6 min', reward: 110, colour: '#1f8a80',
+      winWhen: 'WINS when stamina is gone',
+      detail: 'Under the arch by boat, stamp and all.' }
   ];
-}
-export function trophyScore() {
-  return trophyLedger().reduce((sum, line) => sum + line.value, 0); // 1485
-}
+
+  SL.routesFrom = function (landmarkId) {
+    return SL.ROUTES.filter(function (r) {
+      return !r.dissolved && (r.from === landmarkId || r.to === landmarkId);
+    });
+  };
+  SL.routeOtherEnd = function (route, landmarkId) {
+    var id = route.from === landmarkId ? route.to : route.from;
+    return SL.LANDMARKS.filter(function (lm) { return lm.id === id; })[0];
+  };
+  /* Riding a route removes it from the graph. There is no way back. */
+  SL.dissolveRoute = function (route) {
+    route.dissolved = true;
+    route.ridden = true;
+    return route;
+  };
+  SL.liveRouteCount = function () {
+    return SL.ROUTES.filter(function (r) { return !r.dissolved; }).length;
+  };
+  /* Route advice: which of three priced choices wins in this state.
+     The same logic the cover cards print, applied to live numbers. */
+  SL.adviseChoice = function (state, choices) {
+    var scored = choices.map(function (c, i) {
+      var value = c.reward - c.minutes * 2;
+      if (c.cost.indexOf('salt') >= 0) value -= state.salt <= 3 ? 46 : 12;
+      if (c.cost.indexOf('stamina') >= 0) value -= state.stamina <= 25 ? 52 : 10;
+      if (c.type === 'mudcut' && state.stamina < 18) value -= 60; /* wet letter */
+      if (c.type === 'boat' && state.salt <= 3) value += 18;
+      if (c.type === 'causeway' && state.stamina <= 25) value += 16;
+      return { index: i, value: value, choice: c };
+    });
+    scored.sort(function (a, b) { return b.value - a.value; });
+    return scored[0];
+  };
+  SL.adviceText = function (state, choices) {
+    var best = SL.adviseChoice(state, choices);
+    if (!best) return '';
+    var c = best.choice;
+    return 'Ledger advice: ' + c.name + ' wins here — ' + c.winWhen.toLowerCase() +
+      ' (salt ' + state.salt + ', stamina ' + Math.round(state.stamina) + ').';
+  };
+  /* Cheapest live path cost estimate between landmarks (Dijkstra over
+     the dissolving graph), for the map's "roads home" readout. */
+  SL.cheapestPath = function (fromId, toId) {
+    var dist = {}, prev = {}, open = {};
+    SL.LANDMARKS.forEach(function (lm) { dist[lm.id] = Infinity; });
+    dist[fromId] = 0;
+    open[fromId] = true;
+    while (Object.keys(open).length) {
+      var cur = null, bestD = Infinity;
+      Object.keys(open).forEach(function (id) {
+        if (dist[id] < bestD) { bestD = dist[id]; cur = id; }
+      });
+      if (cur === null || cur === toId) break;
+      delete open[cur];
+      SL.routesFrom(cur).forEach(function (r) {
+        var other = SL.routeOtherEnd(r, cur).id;
+        var nd = dist[cur] + r.minutes;
+        if (nd < dist[other]) { dist[other] = nd; prev[other] = cur; open[other] = true; }
+      });
+    }
+    if (!isFinite(dist[toId])) return null;
+    var path = [toId], at = toId;
+    while (at !== fromId) { at = prev[at]; if (!at) return null; path.unshift(at); }
+    return { minutes: dist[toId], hops: path.length - 1, path: path };
+  };
+
+  SL.canAfford = function (state, choice) {
+    if (choice.cost.indexOf('salt') >= 0 && state.salt < 1) return false;
+    if (choice.cost.indexOf('stamina') >= 0 && state.stamina < 5) return false;
+    return true;
+  };
+  SL.applyChoiceCost = function (state, choice) {
+    var m;
+    if ((m = choice.cost.match(/−(\d+) salt/))) state.salt = Math.max(0, state.salt - +m[1]);
+    if ((m = choice.cost.match(/−(\d+) stamina/))) state.stamina = Math.max(0, state.stamina - +m[1]);
+    state.minutes += choice.minutes;
+    return state;
+  };
+})();
