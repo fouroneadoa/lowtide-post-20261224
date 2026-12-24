@@ -134,7 +134,7 @@ function priceLine(choice) {
   if (choice.stamina) parts.push(choice.stamina + ' stamina');
   parts.push('+' + (choice.pay + choice.bonus));
   if (choice.floodsIn) parts.push('drowns ' + choice.floodsIn + ':00');
-  return parts.join('  |  ');
+  return parts.join(', ');
 }
 
 // The priced route cards. Price printed on the button; click or 1/2/3.
