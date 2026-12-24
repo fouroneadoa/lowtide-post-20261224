@@ -39,8 +39,7 @@ Open `game/index.html` in a desktop browser. No network, no build.
 
 | Key | Action |
 | --- | --- |
-| WASD / arrows | Walk the flats |
-| E | Mount / leave the salt cart (faster; the crust hears wheels) |
+| WASD / arrows | Ride the salt cart across the flats |
 | 1 · 2 · 3 or click | Choose a priced route at a landmark — no choice, no road |
 | Shift | Run (spends stamina) |
 | M | Full map with every name |
@@ -63,13 +62,15 @@ Screenshot scenes render from the same engine:
   - `src/tasks-data.js` — 36 tasks and the ledger arithmetic
   - `src/route-pricing.js` — the 144-route priced graph and dissolving
   - `src/tide-system.js` — the tide clock and route-eating flood
-  - `src/render-flats.js`, `render-people.js`, `render-props.js` —
-    the flats, Mara and the cart, landmark buildings
-  - `src/minimap.js`, `hud-panels.js`, `scenes.js` — map, price
-    panels, and the four frames
-  - `src/player-movement.js`, `delivery-quests.js`, `keepers.js`,
-    `audio-bells.js`, `main.js` — movement, deliveries, keepers,
-    generated sound, main loop
+  - `src/perspective.js` — one-point perspective flats, dawn light
+    from the left, cracked salt, the melting road behind her wheels
+  - `src/actors.js` — Mara pedalling in motion, keepers, towers,
+    the Saltgate, the reed boat
+  - `src/panels.js` — live HUD, saturated minimap, price panel,
+    ledger panels, the law banner
+  - `src/scenes-v3.js` — cover / climax / gate / trophy frames
+  - `src/play.js` — playable loop: ride, choose a priced route,
+    beat the tide, deliver the letters; generated WebAudio bells
 - `screenshots/` — four 1280×720 renders from the game
 - `main.ts` — copies `game/` + `screenshots/` to `MAKEFUN_OUTPUT_DIR`
   (fallback `OUT_DIR`) and writes `dossier.json` via
