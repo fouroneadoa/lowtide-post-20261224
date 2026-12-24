@@ -1,4 +1,4 @@
-// main.js - LOWTIDE POST game loop, input and frame composition.
+// main.js - THE SALT LEDGER game loop, input and frame composition.
 // Open world: walk or ride the salt bicycle across 9 districts, choose a
 // priced route before every letter, outrun a tide that drowns a road
 // every minute. Keyboard + mouse, offline, deterministic scene states.
@@ -10,7 +10,7 @@ import { createPlayer, movePlayer, toggleBike, createCamera, followCamera } from
 import { checkSaltgate, nearestKeeperLine } from './keepers.js';
 import {
   makeView, drawSky, drawFlats, drawRoutes, drawDistricts, drawLandmarks,
-  drawSign, INK, BRICK,
+  drawSign, setSignOccluders, INK, BRICK,
 } from './render-flats.js';
 import { drawMara, drawKeeper, drawSaltBicycle, drawSpeech, drawWaterRoundFeet, drawEnvelope } from './render-people.js';
 import {
@@ -155,8 +155,53 @@ function drawWorld() {
   return { view, target };
 }
 
+// Panels, hero figures and bubbles each scene paints over the world:
+// world signs intersecting these rects are hidden whole (drawSign), so
+// no landmark or district label is ever shown with its letters cut.
+function sceneOccluders() {
+  const base = [
+    { x: 0, y: 0, w: W, h: 66 }, // rule banner
+    { x: 0, y: 632, w: W, h: 88 }, // foreground strip + footer
+  ];
+  if (state.scene === 'cover') return base.concat([
+    { x: 16, y: 76, w: 332, h: 196 }, { x: 16, y: 470, w: 300, h: 196 },
+    { x: 848, y: 76, w: 416, h: 444 }, { x: 415, y: 116, w: 370, h: 58 },
+    { x: 385, y: 246, w: 390, h: 86 }, // speech bubble + bell post
+    { x: 425, y: 330, w: 165, h: 335 }, // Mara
+    { x: 695, y: 398, w: 145, h: 267 }, // Keeper Ansel
+    { x: 320, y: 498, w: 205, h: 168 }, // salt bicycle
+  ]);
+  if (state.scene === 'climax') return base.concat([
+    { x: 16, y: 76, w: 620, h: 64 }, { x: 16, y: 152, w: 620, h: 44 },
+    { x: 948, y: 452, w: 316, h: 214 }, { x: 660, y: 296, w: 480, h: 76 },
+    { x: 262, y: 256, w: 350, h: 68 }, // speech bubble
+    { x: 330, y: 300, w: 335, h: 365 }, // Mara on the bicycle
+    { x: 0, y: 428, w: 265, h: 125 }, // foreground houses, bottom left
+    { x: 1075, y: 382, w: 205, h: 72 }, // foreground houses, bottom right
+  ]);
+  if (state.scene === 'gate') return base.concat([
+    { x: 16, y: 76, w: 332, h: 196 }, { x: 16, y: 452, w: 308, h: 214 },
+    { x: 848, y: 76, w: 416, h: 420 },
+    { x: 370, y: 298, w: 345, h: 84 }, // speech bubble + tail
+    { x: 372, y: 358, w: 165, h: 307 }, // Mara
+    { x: 560, y: 382, w: 155, h: 283 }, // Keeper Ansel
+    { x: 855, y: 492, w: 425, h: 140 }, // foreground roofs, bottom right
+  ]);
+  if (state.scene === 'trophy' || (state.over && state.won)) return base.concat([
+    { x: 30, y: 82, w: 400, h: 280 }, { x: 30, y: 404, w: 400, h: 236 },
+    { x: 806, y: 82, w: 444, h: 470 },
+    { x: 472, y: 382, w: 180, h: 288 }, // Mara
+    { x: 632, y: 428, w: 135, h: 242 }, // Postmistress Ilse
+  ]);
+  return base.concat([
+    { x: 16, y: 76, w: 332, h: 196 }, { x: 340, y: 76, w: 600, h: 44 },
+    { x: 948, y: 452, w: 316, h: 214 },
+  ]);
+}
+
 function drawFrame(nowMs) {
   buttons = [];
+  setSignOccluders(sceneOccluders());
   const { view, target } = drawWorld();
   const task = taskLine(quest);
 
@@ -180,7 +225,9 @@ function drawFrame(nowMs) {
       buttons = drawRoutePanel(ctx, 848, 76, 416, task, state.hoverId);
       drawDrowningLabel(ctx, 598, 146, 'MUDCUT DROWNS IN 7:00', -0.03);
     }
-    drawFooter(ctx, W, H);
+    drawFooter(ctx, W, H,
+      'Mara Venn carries 6 letters, each named for its keeper  |  ' +
+      '9 districts | 27 landmarks | 54 routes | 18 keepers');
     return;
   }
 
@@ -373,7 +420,7 @@ canvas.addEventListener('click', (event) => {
 });
 
 // Handle for headless play tests (route choice, tide, win/lose).
-window.__lowtide = {
+window.__saltLedger = {
   get state() { return state; },
   get quest() { return quest; },
   get tide() { return tide; },
@@ -383,3 +430,4 @@ window.__lowtide = {
   teleport: (x, y) => { player.x = x; player.y = y; },
   reset: resetGame,
 };
+window.__lowtide = window.__saltLedger; // legacy test handle

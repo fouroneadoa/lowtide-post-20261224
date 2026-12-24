@@ -1,4 +1,4 @@
-// LOWTIDE POST entry program (Node builtins only, no network).
+// THE SALT LEDGER entry program (Node builtins only, no network).
 // Copies game/ and screenshots/ beside this file into the output directory
 // (MAKEFUN_OUTPUT_DIR, else OUT_DIR, else /output) and writes dossier.json
 // with the vendored buildDossier library. Never deletes the output directory.
@@ -29,4 +29,4 @@ const caps: DossierCaps = {
 };
 
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-console.log('LOWTIDE POST dossier written to ' + join(out, 'dossier.json'));
+console.log('THE SALT LEDGER dossier written to ' + join(out, 'dossier.json'));

@@ -282,10 +282,22 @@ export function drawHouse(ctx, x, y, s, roof, label) {
   if (label) drawSign(ctx, x, y + 16 * s, label, Math.max(13, 15 * s));
 }
 
+// Rects (panels, hero figures, speech bubbles, banner, footer) that a
+// world sign must never slide under: a sign intersecting one is hidden
+// whole rather than shown with its letters cut. Set per scene in main.js.
+let signOccluders = [];
+export function setSignOccluders(rects) { signOccluders = rects || []; }
+
 export function drawSign(ctx, x, y, text, size) {
   ctx.save();
   ctx.font = 'bold ' + size + 'px Verdana, sans-serif';
   const w = ctx.measureText(text).width + 20;
+  const sx = x - w / 2;
+  const sy = y - size * 0.85;
+  const sh = size * 1.55;
+  const clipped = sx < 6 || sx + w > 1274 || sy < 68 || sy + sh > 674 ||
+    signOccluders.some((r) => sx < r.x + r.w && sx + w > r.x && sy < r.y + r.h && sy + sh > r.y);
+  if (clipped) { ctx.restore(); return; }
   ctx.fillStyle = 'rgba(61,36,23,0.92)';
   roundRect(ctx, x - w / 2, y - size * 0.85, w, size * 1.55, 7);
   ctx.fill();

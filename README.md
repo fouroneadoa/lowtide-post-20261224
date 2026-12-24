@@ -1,4 +1,4 @@
-# LOWTIDE POST
+# THE SALT LEDGER
 
 [![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/fouroneadoa/lowtide-post-20261224/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
@@ -6,8 +6,10 @@
 
 **THE TIDE TAKES A ROAD EVERY MINUTE.**
 
+Salt is money here: it pays the Saltgate toll and prices every route.
 An open-world salt-flat post game. Dawn after rain: Mara Venn, a 17-year-old
-letter carrier on a salt bicycle, must deliver 6 letters across 9 named
+letter carrier on a salt bicycle, must deliver 6 letters, each named for
+its keeper, across 9 named
 districts before the returning tide drowns the roads one by one and finally
 floods the Post House. Every delivery starts with a priced choice of three
 routes - the high causeway, the mudcut shortcut that floods first, or the

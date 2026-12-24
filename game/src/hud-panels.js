@@ -42,7 +42,11 @@ export function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
   return lines;
 }
 
-// The one-sentence law, giant, on every gameplay frame.
+export const GAME_NAME = 'THE SALT LEDGER';
+export const IDENTITY_LINE = 'SALT IS MONEY HERE';
+
+// The one-sentence law, giant, on every gameplay frame, flanked by the
+// game's name (left) and its identity (right): salt is the currency.
 export function drawRuleBanner(ctx, W) {
   ctx.save();
   ctx.fillStyle = 'rgba(255,246,224,0.97)';
@@ -54,6 +58,12 @@ export function drawRuleBanner(ctx, W) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(RULE_LINE, W / 2, 32);
+  ctx.fillStyle = BRICK;
+  ctx.font = 'bold 15.5px Verdana, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(GAME_NAME, 16, 32);
+  ctx.textAlign = 'right';
+  ctx.fillText(IDENTITY_LINE, W - 16, 32);
   ctx.restore();
 }
 

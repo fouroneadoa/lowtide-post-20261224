@@ -1,4 +1,4 @@
-// world-data.js - the named world of LOWTIDE POST.
+// world-data.js - the named world of THE SALT LEDGER.
 // 9 districts, 27 landmarks, 18 keepers, 54 routes, 12 tide bells, 6 letters.
 // Every name here is drawn in the game: on signs, the minimap, the big map
 // and the HUD. Coordinates are world units on a 2600 x 1700 salt flat.

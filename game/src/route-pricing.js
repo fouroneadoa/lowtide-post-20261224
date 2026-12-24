@@ -1,4 +1,4 @@
-// route-pricing.js - the priced decision at the heart of LOWTIDE POST.
+// route-pricing.js - the priced decision at the heart of THE SALT LEDGER.
 // Every delivery opens with three priced routes printed on the choice
 // buttons themselves. No route chosen = Mara cannot move. Remove this
 // choice and the game collapses: it is the core, not a side panel.

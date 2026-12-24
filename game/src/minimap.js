@@ -58,7 +58,13 @@ export function drawMinimap(ctx, rect, tide, player, target, title) {
     ctx.fillStyle = INK;
     ctx.font = 'bold ' + (big ? 16 : 11.5) + 'px Verdana, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(big ? d.name : d.name.split(' ')[0], x, y - (big ? 16 : 11));
+    ctx.strokeStyle = 'rgba(247,236,210,0.9)';
+    ctx.lineWidth = 3.5;
+    // Journey map: Widow's label shifts right so Mara's dot at Post
+    // House never covers its first letter.
+    const labelX = (rect.w >= 380 && d.id === 'widows-bend') ? x + 36 : x;
+    ctx.strokeText(big ? d.name : d.name.split(' ')[0], labelX, y - (big ? 16 : 11));
+    ctx.fillText(big ? d.name : d.name.split(' ')[0], labelX, y - (big ? 16 : 11));
   }
   if (target) {
     const [tx, ty] = project(target.x, target.y, rect);
@@ -76,8 +82,25 @@ export function drawMinimap(ctx, rect, tide, player, target, title) {
   ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke();
   ctx.fillStyle = INK;
   ctx.font = 'bold ' + (big ? 16 : 12) + 'px Verdana, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('MARA', px, py + (big ? 24 : 18));
+  ctx.strokeStyle = 'rgba(247,236,210,0.95)';
+  ctx.lineWidth = 4;
+  // On the right half of the map (trophy: Mara at Post House beside
+  // Widow's Bend) the name goes left of the dot so it never collides
+  // with the neighbouring district label; elsewhere it sits below.
+  if (rect.w >= 380 && px > rect.x + rect.w * 0.35) {
+    // Journey map: name up-left of the dot, clear of Widow's label.
+    ctx.textAlign = 'right';
+    ctx.strokeText('MARA', px - 16, py - 10);
+    ctx.fillText('MARA', px - 16, py - 10);
+  } else if (px > rect.x + rect.w * 0.35) {
+    ctx.textAlign = 'right';
+    ctx.strokeText('MARA', px - 13, py + 4);
+    ctx.fillText('MARA', px - 13, py + 4);
+  } else {
+    ctx.textAlign = 'center';
+    ctx.strokeText('MARA', px, py + (big ? 24 : 18));
+    ctx.fillText('MARA', px, py + (big ? 24 : 18));
+  }
   ctx.restore();
 }
 
