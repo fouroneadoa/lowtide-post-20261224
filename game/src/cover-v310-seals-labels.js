@@ -109,10 +109,11 @@
   // Six different hand marks; choice, size, tilt and offset all vary
   // per sack from its position hash — no repeated glyph, no even grid.
   function seal(c, p, i, offset) {
-    var r = Math.max(4, Math.min(15, p.size * 0.52));
+    // size and offset jitter per sack: seals never sit on an even grid
+    var r = Math.max(3.5, Math.min(16, p.size * 0.52 * (0.78 + hash(i * 3 + p.x) * 0.55)));
     var kind = (i * 5 + offset) % 6;
-    var dx = (hash(i + p.y) - 0.5) * r * 0.7;
-    var dy = (hash(i * 7 + p.x) - 0.5) * r * 0.5;
+    var dx = (hash(i + p.y) - 0.5) * r * 1.15;
+    var dy = (hash(i * 7 + p.x) - 0.5) * r * 0.9;
     c.save();
     c.translate(p.x + dx, p.y - r * 0.35 + dy);
     c.rotate((hash(i * 13) - 0.5) * 0.55);
@@ -162,13 +163,15 @@
       c.moveTo(-r * 0.9, -r * 0.7); c.lineTo(r * 0.2, r * 0.75);
       c.moveTo(r * 0.85, -r * 0.6); c.lineTo(r * 0.2, r * 0.75);
       c.stroke();
-    } else { // offset knot with two twine tails
-      c.strokeStyle = 'rgba(146,52,40,0.95)'; c.lineWidth = Math.max(1.2, r * 0.18);
+    } else { // offset knot with two twine tails (brown/teal, never red:
+      // the wax seal kind 0 is the only red mark, ~1 sack in 6)
+      var knotCol = i % 2 ? 'rgba(20,96,107,0.95)' : 'rgba(122,74,38,0.95)';
+      c.strokeStyle = knotCol; c.lineWidth = Math.max(1.2, r * 0.18);
       c.beginPath();
       c.moveTo(0, 0); c.quadraticCurveTo(-r * 0.8, r * 0.5, -r * 0.95, r * 0.95);
       c.moveTo(0, 0); c.quadraticCurveTo(r * 0.7, r * 0.35, r * 1.0, r * 0.8);
       c.stroke();
-      c.fillStyle = 'rgba(170,58,44,0.96)';
+      c.fillStyle = knotCol;
       c.beginPath(); c.arc(0, 0, r * 0.34, 0, 6.284); c.fill();
       c.fillStyle = 'rgba(255,220,180,0.9)';
       c.beginPath(); c.arc(-r * 0.1, -r * 0.12, r * 0.12, 0, 6.284); c.fill();
@@ -211,7 +214,9 @@
     cx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, cx));
     cy = Math.max(12 + h / 2, Math.min(FOOT_TOP - 12 - h / 2, cy));
     var x = cx - w / 2, y = cy - h / 2;
-    if (/road melts behind/i.test(item.text)) {
+    // Cover only (lowercase label): the gate's uppercase ROAD MELTS
+    // label must not leave this teal patch behind as an empty pill.
+    if (item.text === 'road melts behind you') {
       var px = 4, py = item.b.y - 9, pw2 = 136, ph2 = item.b.h + 18;
       var grad = c.createLinearGradient(px, py, px, py + ph2);
       grad.addColorStop(0, 'rgba(31,96,104,0.96)');
@@ -282,6 +287,10 @@
     audit.sacks = sackPts.length;
     audit.sealKinds = kinds;
     audit.seals = sackPts.length;
+    audit.redSeals = kinds[0];
+    audit.totalSacks = sackPts.length;
+    audit.redSealRatio = sackPts.length
+      ? Math.round(kinds[0] / sackPts.length * 1000) / 1000 : 0;
     for (var j = 0; j < held.length; j++) pill(c, held[j]);
     audit.zones = ZONES;
     var el = document.getElementById('v310-audit');

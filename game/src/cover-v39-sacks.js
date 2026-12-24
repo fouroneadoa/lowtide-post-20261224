@@ -120,9 +120,14 @@
       c.quadraticCurveTo(hw * 0.22, -hh - h * 0.18, hw * 0.34, -hh + 4);
       c.closePath(); c.fill();
       c.strokeStyle = 'rgba(96,66,38,0.5)'; c.lineWidth = 1.2; c.stroke();
-      c.fillStyle = '#b03a2e';
+      /* twine colour varies per sack (position hash): red on roughly
+         one sack in five, the rest brown / teal / ochre / grey */
+      var twHash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+      var twine = twHash < 0.2 ? '#b03a2e'
+        : ['#8a5a30', '#14606b', '#b07a1e', '#6e6250'][Math.floor(twHash * 5) % 4];
+      c.fillStyle = twine;
       rr(c, -hw * 0.36, -hh - h * 0.045, w * 0.36, Math.max(4, h * 0.09), 2); c.fill();
-      c.strokeStyle = '#8e2c22'; c.lineWidth = 1.6;
+      c.strokeStyle = twine; c.lineWidth = 1.6;
       c.beginPath();
       c.moveTo(hw * 0.1, -hh);
       c.quadraticCurveTo(hw * 0.34, -hh + h * 0.1, hw * 0.26, -hh + h * 0.24);

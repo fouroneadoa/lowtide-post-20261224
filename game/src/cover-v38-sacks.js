@@ -84,7 +84,8 @@
       c.closePath(); c.fill(); c.stroke();
       ln(c, kx - 7, ky - 9, kx - 2, ky + 3, 'rgba(110,80,44,0.7)', 1.5);
       ln(c, kx + 7, ky - 9, kx + 2, ky + 3, 'rgba(110,80,44,0.7)', 1.5);
-      c.fillStyle = '#a63d2c'; /* twine band */
+      /* twine band: red on one sack in five, else brown/teal/ochre/grey */
+      c.fillStyle = ['#8a5a30', '#14606b', '#b07a1e', '#6e6250', '#a63d2c'][Math.abs(seed) % 5];
       c.fillRect(kx - 9, ky, 18, 5);
       c.strokeStyle = 'rgba(70,30,20,0.8)'; c.lineWidth = 1.2;
       c.strokeRect(kx - 9, ky, 18, 5);

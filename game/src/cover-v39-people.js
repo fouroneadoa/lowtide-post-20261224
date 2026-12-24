@@ -29,8 +29,8 @@
       [760, 524, 196, 78]   /* Sister Anselma */
     ],
     trophy: [
-      [452, 622, 124, 82]   /* Mara, home */
-      [688, 528, 200, 80],  /* Mere Keeper Ilya */
+      [452, 622, 124, 82],  /* Mara, home */
+      [688, 528, 200, 80]   /* Mere Keeper Ilya */
     ]
   };
 
