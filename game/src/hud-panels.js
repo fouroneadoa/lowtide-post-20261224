@@ -71,7 +71,7 @@ export function drawFooter(ctx, W, H, extra) {
 
 // Score ledger panel: headline 720 = 480 + 210 + 30, lines on the frame.
 export function drawScorePanel(ctx, x, y, state, tide, quest) {
-  const w = 308;
+  const w = 332;
   const h = 196;
   panel(ctx, x, y, w, h);
   ctx.save();
@@ -100,18 +100,18 @@ export function drawScorePanel(ctx, x, y, state, tide, quest) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x + 18, y + 136); ctx.lineTo(x + w - 18, y + 136); ctx.stroke();
   // Salt, stamina, tide, letters: the living numbers.
-  ctx.font = 'bold 16.5px Verdana, sans-serif';
+  ctx.font = 'bold 15.5px Verdana, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('SALT ' + state.salt, x + 18, y + 154);
-  ctx.fillText('TIDE ' + formatClock(tide.minutesLeft), x + 118, y + 154);
+  ctx.fillText('TIDE ' + formatClock(tide.minutesLeft), x + 104, y + 154);
   ctx.textAlign = 'right';
   ctx.fillText('LETTERS ' + quest.delivered + '/6', x + w - 18, y + 154);
   ctx.textAlign = 'left';
   ctx.fillText('STAMINA ' + Math.round(state.stamina) + '/100', x + 18, y + 178);
   ctx.fillStyle = 'rgba(61,36,23,0.18)';
-  roundRect(ctx, x + 150, y + 170, 140, 14, 7); ctx.fill();
+  roundRect(ctx, x + 168, y + 170, 146, 14, 7); ctx.fill();
   ctx.fillStyle = state.stamina > 30 ? '#5d7a3a' : BRICK;
-  roundRect(ctx, x + 150, y + 170, 140 * Math.max(0, state.stamina) / 100, 14, 7); ctx.fill();
+  roundRect(ctx, x + 168, y + 170, 146 * Math.max(0, state.stamina) / 100, 14, 7); ctx.fill();
   ctx.restore();
   return { x, y, w, h };
 }
@@ -132,16 +132,16 @@ function priceLine(choice) {
   const parts = [choice.minutes + ' min'];
   if (choice.salt) parts.push(choice.salt + ' salt');
   if (choice.stamina) parts.push(choice.stamina + ' stamina');
-  parts.push('pays +' + (choice.pay + choice.bonus));
-  if (choice.floodsIn) parts.push('floods in ' + choice.floodsIn);
+  parts.push('+' + (choice.pay + choice.bonus));
+  if (choice.floodsIn) parts.push('drowns ' + choice.floodsIn + ':00');
   return parts.join('  |  ');
 }
 
 // The priced route cards. Price printed on the button; click or 1/2/3.
 // Returns button rects [{choice, x,y,w,h}] for mouse handling.
 export function drawRoutePanel(ctx, x, y, w, taskText, hoverId) {
-  const cardH = 108;
-  const h = 78 + ROUTE_CHOICES.length * (cardH + 10) + 8;
+  const cardH = 104;
+  const h = 94 + ROUTE_CHOICES.length * (cardH + 10) + 8;
   panel(ctx, x, y, w, h);
   ctx.save();
   ctx.textBaseline = 'middle';
@@ -154,7 +154,7 @@ export function drawRoutePanel(ctx, x, y, w, taskText, hoverId) {
   wrapText(ctx, taskText, x + 20, y + 56, w - 40, 20, 2);
   const buttons = [];
   ROUTE_CHOICES.forEach((choice, i) => {
-    const cy = y + 78 + i * (cardH + 10);
+    const cy = y + 94 + i * (cardH + 10);
     const hover = hoverId === choice.id;
     ctx.fillStyle = hover ? '#ffe9b8' : '#fffaf0';
     roundRect(ctx, x + 14, cy, w - 28, cardH, 12);
@@ -176,12 +176,12 @@ export function drawRoutePanel(ctx, x, y, w, taskText, hoverId) {
     ctx.font = 'bold 14px Verdana, sans-serif';
     ctx.fillStyle = 'rgba(61,36,23,0.75)';
     ctx.fillText(choice.sub, x + 92 + ctx.measureText(choice.name + '  ').width + 62, cy + 24);
-    ctx.font = 'bold 18.5px Verdana, sans-serif';
+    ctx.font = 'bold 16px Verdana, sans-serif';
     ctx.fillStyle = choice.color;
     ctx.fillText(priceLine(choice), x + 92, cy + 52);
     ctx.font = '14.5px Verdana, sans-serif';
     ctx.fillStyle = INK;
-    wrapText(ctx, choice.winsWhen, x + 92, cy + 78, w - 128, 19, 2);
+    wrapText(ctx, choice.winsWhen, x + 92, cy + 74, w - 128, 18, 2);
     buttons.push({ choice, x: x + 14, y: cy, w: w - 28, h: cardH });
   });
   ctx.restore();
@@ -275,32 +275,6 @@ export function drawGatePanel(ctx, x, y, w, state, hoverId) {
   return buttons;
 }
 
-// Climax chips: live speed, stamina, salt, and the bell countdown.
-export function drawClimaxChips(ctx, x, y, state, player, bellSeconds) {
-  ctx.save();
-  ctx.textBaseline = 'middle';
-  const chips = [
-    ['SPEED', Math.round(player.speedNow / 6) + ' km/h'],
-    ['STAMINA', Math.round(state.stamina) + '/100'],
-    ['SALT', String(state.salt)],
-    ['TIDE BELL', '0:' + String(bellSeconds).padStart(2, '0')],
-  ];
-  let cx = x;
-  for (const [label, value] of chips) {
-    const w = label === 'TIDE BELL' ? 168 : 138;
-    panel(ctx, cx, y, w, 64, label === 'TIDE BELL' ? 'rgba(180,72,47,0.96)' : undefined);
-    ctx.fillStyle = label === 'TIDE BELL' ? CREAM : 'rgba(61,36,23,0.75)';
-    ctx.font = 'bold 13.5px Verdana, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, cx + w / 2, y + 18);
-    ctx.fillStyle = label === 'TIDE BELL' ? '#ffd977' : INK;
-    ctx.font = 'bold 27px Georgia, serif';
-    ctx.fillText(value, cx + w / 2, y + 44);
-    cx += w + 12;
-  }
-  ctx.restore();
-}
-
 // Trophy ledger: 1,485 = 720 + 315 + 150 + 300, each line showing its sum.
 export function drawTrophyPanel(ctx, x, y, w) {
   const h = 470;
@@ -381,29 +355,4 @@ export function drawStandings(ctx, x, y, w) {
   });
   ctx.restore();
   return { x, y, w, h };
-}
-
-export function drawToast(ctx, W, text) {
-  ctx.save();
-  ctx.font = 'bold 20px Verdana, sans-serif';
-  const w = ctx.measureText(text).width + 48;
-  panel(ctx, (W - w) / 2, 76, w, 50, 'rgba(61,36,23,0.95)');
-  ctx.fillStyle = '#ffd977';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, W / 2, 102);
-  ctx.restore();
-}
-
-export function drawMuteButton(ctx, W, muted) {
-  const rect = { x: W - 118, y: 70, w: 102, h: 40 };
-  panel(ctx, rect.x, rect.y, rect.w, rect.h);
-  ctx.save();
-  ctx.fillStyle = INK;
-  ctx.font = 'bold 15px Verdana, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(muted ? 'SOUND OFF' : 'SOUND ON', rect.x + rect.w / 2, rect.y + 21);
-  ctx.restore();
-  return rect;
 }

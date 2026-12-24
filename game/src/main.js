@@ -10,15 +10,17 @@ import { createPlayer, movePlayer, toggleBike, createCamera, followCamera } from
 import { checkSaltgate, nearestKeeperLine } from './keepers.js';
 import {
   makeView, drawSky, drawFlats, drawRoutes, drawDistricts, drawLandmarks,
-  drawBells, drawForeground, drawRedFlag, drawSign, INK, CREAM, BRICK, roundRect,
+  drawSign, INK, BRICK,
 } from './render-flats.js';
 import { drawMara, drawKeeper, drawSaltBicycle, drawSpeech, drawWaterRoundFeet, drawEnvelope } from './render-people.js';
 import {
   drawRuleBanner, drawFooter, drawScorePanel, drawTaskStrip, drawRoutePanel,
-  drawRoutePanelWide, drawGatePanel, drawClimaxChips, drawTrophyPanel,
-  drawStandings, drawToast, drawMuteButton, panel, wrapText,
+  drawRoutePanelWide, drawGatePanel, drawTrophyPanel,
+  drawStandings, panel, wrapText,
 } from './hud-panels.js';
 import { drawMinimap, drawBigMap } from './minimap.js';
+import { drawBells, drawForeground } from './render-props.js';
+import { drawClimaxChips, drawToast, drawMuteButton, drawHeroCover, drawDrowningLabel } from './hud-extras.js';
 import { createAudio, ensureAudio, ringTideBell, splashWater, wheelTick, deliveryChime, routeChosenChime, toggleMute } from './audio-bells.js';
 import { sceneFromUrl, applyScene, anselKeeper, ilseKeeper } from './scenes.js';
 
@@ -132,27 +134,6 @@ function update(dt, nowMs) {
   followCamera(camera, player, W / state.zoom, H / state.zoom, dt);
 }
 
-// Painted warning on the dying road itself, not just a timer.
-function drawDrowningLabel(x, y, text, angle) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle || -0.06);
-  ctx.font = 'bold 25px Verdana, sans-serif';
-  const w = ctx.measureText(text).width + 36;
-  ctx.fillStyle = 'rgba(194,46,34,0.96)';
-  roundRect(ctx, -w / 2, -24, w, 48, 10);
-  ctx.fill();
-  ctx.strokeStyle = CREAM;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.fillStyle = CREAM;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 0, 1);
-  ctx.restore();
-  drawRedFlag(ctx, x - w / 2 + 8, y - 18, 1.1);
-}
-
 function drawWorld() {
   const view = makeView(camera, state.zoom);
   drawSky(ctx, W, H, camera, state.rain);
@@ -174,46 +155,30 @@ function drawWorld() {
   return { view, target };
 }
 
-function drawHeroCover() {
-  // Mara large at centre-left, handing letter four to Keeper Ansel at the
-  // half-flooded gate; the salt bicycle beside her, wheels in the water.
-  const draftMode = state.draft;
-  const maraX = draftMode === 'c' ? 300 : 452;
-  const maraY = draftMode === 'b' ? 468 : 656;
-  const s = draftMode === 'b' ? 1.02 : 1.34;
-  drawSaltBicycle(ctx, maraX - 118 * s, maraY + 4, s * 0.92, phase, 1);
-  drawWaterRoundFeet(ctx, maraX + 60 * s, maraY, s, phase);
-  drawMara(ctx, maraX, maraY, s, 'hand', phase, 1);
-  drawKeeper(ctx, maraX + 252 * s, maraY, s * 0.98, anselKeeper(), phase, true);
-  drawWaterRoundFeet(ctx, maraX + 252 * s, maraY, s * 0.9, phase + 2);
-  drawSpeech(ctx, maraX + 118 * s, maraY - 318 * s,
-    'Letter four, Ansel - before Mudcut drowns.', maraX + 30 * s, maraY - 238 * s, 20);
-}
-
 function drawFrame(nowMs) {
   buttons = [];
   const { view, target } = drawWorld();
   const task = taskLine(quest);
 
   if (state.scene === 'cover') {
-    drawHeroCover();
+    drawHeroCover(ctx, state, phase);
     drawForeground(ctx, W, H, camera, 1);
     drawRuleBanner(ctx, W);
     if (state.draft === 'b') {
       drawScorePanel(ctx, 16, 76, state, tide, quest);
       drawMinimap(ctx, { x: 872, y: 76, w: 392, h: 252 }, tide, player, target);
       buttons = drawRoutePanelWide(ctx, 16, 486, 848, task);
-      drawDrowningLabel(1030, 420, 'MUDCUT DROWNS IN 7:00', -0.04);
+      drawDrowningLabel(ctx, 1030, 420, 'MUDCUT DROWNS IN 7:00', -0.04);
     } else if (state.draft === 'c') {
       drawScorePanel(ctx, 16, 76, state, tide, quest);
       buttons = drawRoutePanel(ctx, 540, 76, 424, task, state.hoverId);
       drawMinimap(ctx, { x: 980, y: 452, w: 284, h: 214 }, tide, player, target);
-      drawDrowningLabel(1120, 396, 'MUDCUT DROWNS IN 7:00', -0.04);
+      drawDrowningLabel(ctx, 1120, 396, 'MUDCUT DROWNS IN 7:00', -0.04);
     } else {
       drawScorePanel(ctx, 16, 76, state, tide, quest);
-      drawMinimap(ctx, { x: 16, y: 452, w: 308, h: 214 }, tide, player, target);
+      drawMinimap(ctx, { x: 16, y: 470, w: 300, h: 196 }, tide, player, target);
       buttons = drawRoutePanel(ctx, 848, 76, 416, task, state.hoverId);
-      drawDrowningLabel(560, 196, 'MUDCUT DROWNS IN 7:00', -0.03);
+      drawDrowningLabel(ctx, 598, 146, 'MUDCUT DROWNS IN 7:00', -0.03);
     }
     drawFooter(ctx, W, H);
     return;
@@ -234,17 +199,16 @@ function drawFrame(nowMs) {
       if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
-    drawSaltBicycle(ctx, 520, 640, 1.28, phase * 2.2, 1);
+    drawSaltBicycle(ctx, 498, 640, 1.28, phase * 2.2, 1);
     drawMara(ctx, 512, 640, 1.3, 'ride', phase * 2.2, 1);
     drawWaterRoundFeet(ctx, 420, 642, 1.25, phase * 3);
-    drawSpeech(ctx, 512, 300, 'Mirror Flats - do not stop, Mara!', 512, 392, 21);
+    drawSpeech(ctx, 438, 288, 'Mirror Flats - do not stop, Mara!', 512, 392, 21);
     drawForeground(ctx, W, H, camera, 1);
     drawRuleBanner(ctx, W);
     drawClimaxChips(ctx, 16, 76, state, player, state.bellSeconds);
     drawTaskStrip(ctx, 16, 152, 620, task + '  |  TIDE ' + formatClock(tide.minutesLeft));
-    drawDrowningLabel(880, 300, 'MIRROR MUDCUT DROWNS IN 0:47', -0.05);
+    drawDrowningLabel(ctx, 902, 336, 'MIRROR MUDCUT DROWNS IN 0:47', -0.05);
     drawMinimap(ctx, { x: 948, y: 452, w: 316, h: 214 }, tide, player, target);
-    drawScorePanel(ctx, 948, 76, state, tide, quest);
     drawFooter(ctx, W, H);
     return;
   }
@@ -306,7 +270,7 @@ function drawFrame(nowMs) {
   drawTaskStrip(ctx, 340, 76, 600, task);
   const next = nextDrowning(tide);
   if (next) {
-    drawDrowningLabel(640, 150,
+    drawDrowningLabel(ctx, 640, 150,
       next.name.toUpperCase() + ' DROWNS IN ' + formatClock(Math.max(0, next.drownAt - tide.elapsedMin)), -0.02);
   }
   drawMinimap(ctx, { x: 948, y: 452, w: 316, h: 214 }, tide, player, target);

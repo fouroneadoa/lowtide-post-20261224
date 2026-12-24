@@ -23,7 +23,6 @@ export function drawWheel(ctx, x, y, r, phase) {
   ctx.restore();
 }
 
-// The salt bicycle: turquoise frame, basket of letters, salt sacks.
 export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
   const f = facing || 1;
   longShadow(ctx, x, y, 120 * s, 30 * s, 0.34);
@@ -46,7 +45,6 @@ export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
   ctx.moveTo(x + 4 * s * f, y - 52 * s);
   ctx.lineTo(frontX - 10 * s * f, y - 104 * s);
   ctx.stroke();
-  // Saddle and handlebar.
   ctx.strokeStyle = '#5a3420';
   ctx.lineWidth = 7 * s;
   ctx.beginPath();
@@ -55,7 +53,6 @@ export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
   ctx.moveTo(frontX - 26 * s * f, y - 122 * s);
   ctx.quadraticCurveTo(frontX - 6 * s * f, y - 132 * s, frontX + 12 * s * f, y - 120 * s);
   ctx.stroke();
-  // Pedals.
   ctx.strokeStyle = INK;
   ctx.lineWidth = 5 * s;
   const pa = phase * 1.6;
@@ -63,7 +60,6 @@ export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
   ctx.moveTo(x + 4 * s * f + Math.cos(pa) * 20 * s, y - 52 * s + Math.sin(pa) * 20 * s);
   ctx.lineTo(x + 4 * s * f - Math.cos(pa) * 20 * s, y - 52 * s - Math.sin(pa) * 20 * s);
   ctx.stroke();
-  // Letter basket on the front, envelopes sticking out.
   const bx = frontX + 6 * s * f;
   const by = y - 118 * s;
   ctx.fillStyle = '#a86a34';
@@ -83,7 +79,6 @@ export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
   }
   drawEnvelope(ctx, bx - 8 * s, by - 16 * s, s * 0.9, -0.22, '#b4482f');
   drawEnvelope(ctx, bx + 16 * s, by - 10 * s, s * 0.8, 0.18, '#31597f');
-  // Salt sacks over the rear wheel.
   ctx.fillStyle = '#f3e2c2';
   ctx.beginPath();
   ctx.ellipse(rearX + 6 * s, y - 96 * s, 34 * s, 24 * s, -0.12, 0, Math.PI * 2);
@@ -114,14 +109,11 @@ export function drawEnvelope(ctx, x, y, s, angle, seal) {
   ctx.restore();
 }
 
-// Mara Venn, 17, letter carrier. pose: 'ride' | 'hand' | 'stand' | 'run'.
-// Drawn about 240 units tall at s=1 so she can fill 40% of the cover.
 export function drawMara(ctx, x, y, s, pose, phase, facing) {
   const f = facing || 1;
   const bob = pose === 'ride' ? Math.sin(phase * 2) * 3 * s : Math.sin(phase) * 2 * s;
   const hipY = y - 118 * s + bob;
   longShadow(ctx, x, y, 66 * s, 24 * s, 0.34);
-  // Legs: dark trousers, brown boots, pedalling or standing in the water.
   ctx.strokeStyle = '#31597f';
   ctx.lineWidth = 17 * s;
   ctx.lineCap = 'round';
@@ -220,11 +212,14 @@ export function drawMara(ctx, x, y, s, pose, phase, facing) {
   ctx.beginPath(); ctx.arc(x + 4 * s * f, headY, 27 * s, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3a2418';
   ctx.beginPath();
-  ctx.arc(x + 2 * s * f, headY - 8 * s, 28 * s, Math.PI * 0.95, Math.PI * 2.05);
-  ctx.quadraticCurveTo(x + 30 * s * f, headY + 6 * s, x + 18 * s * f, headY + 12 * s);
-  ctx.quadraticCurveTo(x - 10 * s, headY - 2 * s, x - 26 * s * f, headY + 10 * s);
+  ctx.arc(x + 2 * s * f, headY - 4 * s, 28 * s, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.quadraticCurveTo(x + 16 * s * f, headY - 18 * s, x - 2 * s, headY - 14 * s);
+  ctx.quadraticCurveTo(x - 22 * s * f, headY - 12 * s, x - 26 * s * f, headY + 8 * s);
+  ctx.quadraticCurveTo(x - 30 * s * f, headY - 16 * s, x - 24 * s * f, headY - 24 * s);
   ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.arc(x - 20 * s * f, headY - 26 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 22 * s * f, headY - 24 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c22e22';
+  ctx.beginPath(); ctx.arc(x - 22 * s * f, headY - 24 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
   // Eye, brow, smile.
   ctx.fillStyle = INK;
   ctx.beginPath(); ctx.arc(x + 16 * s * f, headY + 2 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
@@ -333,7 +328,7 @@ export function drawKeeper(ctx, x, y, s, keeper, phase, reaching) {
   // Name label above the head.
   if (keeper && s > 0.4) {
     ctx.save();
-    const size = Math.max(13, Math.round(16 * s));
+    const size = Math.max(13, Math.min(18, Math.round(15 * s)));
     ctx.font = 'bold ' + size + 'px Verdana, sans-serif';
     const w = ctx.measureText(keeper.name).width + 18;
     ctx.fillStyle = 'rgba(255,246,224,0.94)';
@@ -366,9 +361,9 @@ export function drawSpeech(ctx, x, y, text, tailX, tailY, size) {
   ctx.lineWidth = 2.6;
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(x - 16, y + h / 2 - 2);
-  ctx.lineTo(tailX, tailY);
-  ctx.lineTo(x + 20, y + h / 2 - 2);
+  ctx.moveTo(x - 14, y + h / 2 - 2);
+  ctx.lineTo(x + Math.max(-60, Math.min(60, (tailX - x) * 0.3)), y + h / 2 + 24);
+  ctx.lineTo(x + 22, y + h / 2 - 2);
   ctx.closePath();
   ctx.fillStyle = CREAM;
   ctx.fill();
