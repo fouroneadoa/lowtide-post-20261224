@@ -1,74 +1,337 @@
-// render-props.js - tide bell frames and the foreground layer of salt
-// posts and sea grass that frames Mara in the midground.
-import { TIDE_BELLS } from './world-data.js';
-import { INK, BRICK, longShadow, drawSign, REEDS } from './render-flats.js';
+/* THE SALT LEDGER — landmarks as buildings.
+   Every named place on the horizon is drawn from its kind: bell towers,
+   the Saltgate arch, brick kilns, the tidemill wheel, chapels, market
+   stalls. Red tile roofs, white walls lit from the left, long shadows
+   to the right — the same light as Mara, at every depth. */
+(function () {
+  'use strict';
+  var SL = window.SL = window.SL || {};
+  var D = SL.draw;
 
-export function drawBells(ctx, W, H, view, ringing) {
-  for (const bell of TIDE_BELLS) {
-    const x = view.x(bell.x); const y = view.y(bell.y);
-    if (x < -90 || x > W + 90 || y < 170 || y > H + 80) continue;
-    const s = view.zoom;
-    longShadow(ctx, x, y, 26 * s, 13 * s, 0.26);
-    ctx.strokeStyle = '#5a3420';
-    ctx.lineWidth = 6 * s;
-    ctx.beginPath();
-    ctx.moveTo(x - 24 * s, y); ctx.lineTo(x - 16 * s, y - 74 * s);
-    ctx.moveTo(x + 24 * s, y); ctx.lineTo(x + 16 * s, y - 74 * s);
-    ctx.moveTo(x - 24 * s, y - 74 * s); ctx.lineTo(x + 24 * s, y - 74 * s);
-    ctx.stroke();
-    const swing = ringing ? Math.sin(ringing * 0.012) * 0.24 : 0.06;
-    ctx.save();
-    ctx.translate(x, y - 74 * s);
-    ctx.rotate(swing);
-    ctx.fillStyle = '#d99a1f';
-    ctx.beginPath();
-    ctx.moveTo(-13 * s, 30 * s);
-    ctx.quadraticCurveTo(-12 * s, 2 * s, 0, 0);
-    ctx.quadraticCurveTo(12 * s, 2 * s, 13 * s, 30 * s);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f4c542';
-    ctx.fillRect(-15 * s, 28 * s, 30 * s, 6 * s);
-    ctx.restore();
-    if (s > 0.85 && x > 100 && x < W - 100 && (bell.name.includes('Mudcut') || bell.name.includes('Last'))) drawSign(ctx, x, y + 16 * s, bell.name, 12.5 * s);
+  function walls(ctx, x, y, w, h) {
+    var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    g.addColorStop(0, D.PAL.wall);
+    g.addColorStop(0.7, D.PAL.wallShade);
+    g.addColorStop(1, '#dcc096');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - w / 2, y - h, w, h);
+    /* Salt tide-line stain at the base. */
+    ctx.fillStyle = 'rgba(168,95,74,0.5)';
+    ctx.fillRect(x - w / 2, y - h * 0.16, w, h * 0.16);
   }
-}
 
-// Foreground layer: big salt posts and sea grass framing the bottom.
-export function drawForeground(ctx, W, H, camera, zoom) {
-  const off = (camera.x * 1.35) % 360;
-  for (let i = -1; i < 5; i++) {
-    const x = i * 360 - off + 60;
-    if (x > W * 0.3 && x < W * 0.72) continue; // keep the centre clear
-    const s = zoom;
-    longShadow(ctx, x, H - 26, 44 * s, 20 * s, 0.3);
-    ctx.fillStyle = '#fff6e0';
-    ctx.fillRect(x - 13 * s, H - 128 * s, 26 * s, 104 * s);
-    ctx.fillStyle = BRICK;
-    ctx.fillRect(x - 13 * s, H - 128 * s, 26 * s, 20 * s);
-    ctx.fillStyle = 'rgba(214,178,128,0.6)';
-    ctx.fillRect(x + 3 * s, H - 128 * s, 10 * s, 104 * s);
-    // Sea grass blades.
-    ctx.strokeStyle = '#5d7a3a';
-    ctx.lineWidth = 4 * s;
-    ctx.lineCap = 'round';
-    for (let b = 0; b < 7; b++) {
-      const gx = x + 34 * s + b * 9 * s;
+  function roof(ctx, x, y, w, h) {
+    var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    g.addColorStop(0, '#d2543f');
+    g.addColorStop(0.6, D.PAL.roof);
+    g.addColorStop(1, D.PAL.roofDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2 - w * 0.08, y);
+    ctx.lineTo(x, y - h);
+    ctx.lineTo(x + w / 2 + w * 0.08, y);
+    ctx.closePath(); ctx.fill();
+    /* Tile rows. */
+    ctx.strokeStyle = 'rgba(90,26,18,0.45)';
+    ctx.lineWidth = Math.max(1, w * 0.012);
+    for (var i = 1; i < 4; i++) {
+      var t = i / 4;
       ctx.beginPath();
-      ctx.moveTo(gx, H - 8);
-      ctx.quadraticCurveTo(gx + (b - 3) * 7 * s, H - 62 * s, gx + (b - 3) * 15 * s, H - (86 + b * 7) * s);
+      ctx.moveTo(x - (w / 2 + w * 0.08) * (1 - t), y - h * t);
+      ctx.lineTo(x + (w / 2 + w * 0.08) * (1 - t), y - h * t);
       ctx.stroke();
     }
   }
-  // Reed clumps in the midground.
-  ctx.strokeStyle = 'rgba(93,122,58,0.8)';
-  ctx.lineWidth = 3;
-  for (const reed of REEDS) {
-    const x = (reed.x - camera.x) * zoom;
-    const y = (reed.y - camera.y) * zoom;
-    if (x < 0 || x > W || y < 240 || y > H) continue;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + reed.lean, y - reed.h * zoom * 0.6, x + reed.lean * 2, y - reed.h * zoom);
-    ctx.stroke();
+
+  function doorWindow(ctx, x, y, w, h) {
+    ctx.fillStyle = '#5f3c1f';
+    D.rr(ctx, x - w * 0.09, y - h * 0.52, w * 0.18, h * 0.52, w * 0.06); ctx.fill();
+    ctx.fillStyle = '#ffe89a';
+    ctx.fillRect(x - w * 0.36, y - h * 0.72, w * 0.16, h * 0.22);
+    ctx.fillRect(x + w * 0.20, y - h * 0.72, w * 0.16, h * 0.22);
+    ctx.strokeStyle = '#6b4226';
+    ctx.lineWidth = Math.max(1, w * 0.014);
+    ctx.strokeRect(x - w * 0.36, y - h * 0.72, w * 0.16, h * 0.22);
+    ctx.strokeRect(x + w * 0.20, y - h * 0.72, w * 0.16, h * 0.22);
   }
-}
+
+  /* One landmark building, base centre (x,y), width w. */
+  D.building = function (ctx, kind, x, y, w, hue) {
+    var h = w * 0.72;
+    D.longShadow(ctx, x, y, w * 0.95, w * 0.10, 0.30);
+    if (kind === 'bell' || kind === 'tower') {
+      var tw = w * 0.42, th = w * 1.55;
+      walls(ctx, x, y, tw, th);
+      /* Bell opening with the bell itself. */
+      ctx.fillStyle = '#3a2a1c';
+      D.rr(ctx, x - tw * 0.30, y - th + tw * 0.18, tw * 0.60, tw * 0.78, tw * 0.28); ctx.fill();
+      var bg = ctx.createLinearGradient(x - tw * 0.2, 0, x + tw * 0.2, 0);
+      bg.addColorStop(0, '#f2cd72'); bg.addColorStop(1, '#b8862a');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(x - tw * 0.20, y - th + tw * 0.78);
+      ctx.quadraticCurveTo(x - tw * 0.16, y - th + tw * 0.30, x, y - th + tw * 0.26);
+      ctx.quadraticCurveTo(x + tw * 0.16, y - th + tw * 0.30, x + tw * 0.20, y - th + tw * 0.78);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6b4226';
+      ctx.beginPath(); ctx.arc(x, y - th + tw * 0.84, tw * 0.07, 0, Math.PI * 2); ctx.fill();
+      roof(ctx, x, y - th, tw * 1.25, w * 0.42);
+      D.flagPole(ctx, x, y - th - w * 0.40, w * 0.34, hue || D.PAL.flag);
+      doorWindow(ctx, x, y, tw * 1.4, th * 0.55);
+    } else if (kind === 'gate') {
+      /* Twin towers and the arch between them. */
+      [-0.36, 0.36].forEach(function (off) {
+        walls(ctx, x + off * w, y, w * 0.30, w * 1.05);
+        roof(ctx, x + off * w, y - w * 1.05, w * 0.38, w * 0.34);
+      });
+      walls(ctx, x, y - w * 0.52, w * 0.78, w * 0.40);
+      /* Arch opening: sky and road through it. */
+      ctx.fillStyle = '#bfe0d8';
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.17, y);
+      ctx.lineTo(x - w * 0.17, y - w * 0.42);
+      ctx.quadraticCurveTo(x, y - w * 0.66, x + w * 0.17, y - w * 0.42);
+      ctx.lineTo(x + w * 0.17, y);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e8d2a4';
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.17, y); ctx.lineTo(x - w * 0.05, y - w * 0.30);
+      ctx.lineTo(x + w * 0.05, y - w * 0.30); ctx.lineTo(x + w * 0.17, y);
+      ctx.closePath(); ctx.fill();
+      /* Stamp medallion over the arch. */
+      ctx.fillStyle = '#e8b64c';
+      ctx.beginPath(); ctx.arc(x, y - w * 0.78, w * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9a6b14'; ctx.lineWidth = Math.max(1.5, w * 0.016);
+      ctx.beginPath(); ctx.arc(x, y - w * 0.78, w * 0.085, 0, Math.PI * 2); ctx.stroke();
+      D.text(ctx, 'S', x, y - w * 0.775, w * 0.11, '#7e2a1a', 'center', '800');
+      D.flagPole(ctx, x - w * 0.36, y - w * 1.36, w * 0.30, hue || D.PAL.flag);
+      D.flagPole(ctx, x + w * 0.36, y - w * 1.36, w * 0.30, hue || D.PAL.flag);
+    } else if (kind === 'kiln') {
+      /* Bottle kiln: brick cone with a smoking top. */
+      var kg = ctx.createLinearGradient(x - w * 0.4, 0, x + w * 0.4, 0);
+      kg.addColorStop(0, '#c2543f'); kg.addColorStop(1, '#7e2a1a');
+      ctx.fillStyle = kg;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.42, y);
+      ctx.quadraticCurveTo(x - w * 0.40, y - w * 0.85, x - w * 0.13, y - w * 1.18);
+      ctx.lineTo(x + w * 0.13, y - w * 1.18);
+      ctx.quadraticCurveTo(x + w * 0.40, y - w * 0.85, x + w * 0.42, y);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,20,12,0.5)';
+      ctx.lineWidth = Math.max(1, w * 0.013);
+      for (var i = 1; i < 6; i++) {
+        var t = i / 6, yy = y - w * 1.12 * t, ww = w * (0.42 - 0.27 * t);
+        ctx.beginPath(); ctx.moveTo(x - ww, yy); ctx.lineTo(x + ww, yy); ctx.stroke();
+      }
+      ctx.fillStyle = '#3a2a1c';
+      D.rr(ctx, x - w * 0.11, y - w * 0.34, w * 0.22, w * 0.34, w * 0.09); ctx.fill();
+      ctx.fillStyle = 'rgba(255,160,60,0.9)';
+      ctx.beginPath(); ctx.ellipse(x, y - w * 0.10, w * 0.07, w * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+      /* Smoke drifting right. */
+      ctx.fillStyle = 'rgba(240,238,232,0.75)';
+      for (var s = 0; s < 4; s++) {
+        ctx.beginPath();
+        ctx.ellipse(x + s * w * 0.16, y - w * 1.28 - s * w * 0.13,
+          w * (0.10 + s * 0.045), w * (0.06 + s * 0.025), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'mill') {
+      walls(ctx, x, y, w * 0.78, h);
+      roof(ctx, x, y - h, w * 0.9, w * 0.36);
+      doorWindow(ctx, x, y, w * 0.78, h);
+      /* The great wheel, half in the channel. */
+      var wx = x + w * 0.52, wy = y - w * 0.30, wr = w * 0.34;
+      ctx.strokeStyle = '#6b4226';
+      ctx.lineWidth = w * 0.045;
+      ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = w * 0.028;
+      for (var sp = 0; sp < 8; sp++) {
+        var a = (sp / 8) * Math.PI * 2 + 0.3;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr);
+        ctx.stroke();
+        ctx.fillStyle = '#8a5a33';
+        ctx.save();
+        ctx.translate(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.fillRect(-w * 0.07, -w * 0.025, w * 0.14, w * 0.05);
+        ctx.restore();
+      }
+      D.pool(ctx, wx + w * 0.1, y + w * 0.03, w * 0.85, w * 0.13);
+    } else if (kind === 'chapel') {
+      walls(ctx, x, y, w * 0.92, h * 0.92);
+      roof(ctx, x, y - h * 0.92, w * 1.02, w * 0.44);
+      /* Small bell cote and cross. */
+      walls(ctx, x, y - h * 0.92 - w * 0.30, w * 0.20, w * 0.34);
+      roof(ctx, x, y - h * 0.92 - w * 0.30, w * 0.28, w * 0.20);
+      ctx.strokeStyle = '#6b4226'; ctx.lineWidth = Math.max(2, w * 0.022);
+      var cy = y - h * 0.92 - w * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(x, cy - w * 0.10); ctx.lineTo(x, cy + w * 0.08);
+      ctx.moveTo(x - w * 0.055, cy - w * 0.04); ctx.lineTo(x + w * 0.055, cy - w * 0.04);
+      ctx.stroke();
+      /* Arched window, lamplit. */
+      ctx.fillStyle = '#ffe89a';
+      D.rr(ctx, x - w * 0.10, y - h * 0.78, w * 0.20, h * 0.42, w * 0.10); ctx.fill();
+      ctx.strokeStyle = '#6b4226'; ctx.lineWidth = Math.max(1, w * 0.014);
+      ctx.beginPath(); ctx.moveTo(x, y - h * 0.78); ctx.lineTo(x, y - h * 0.36); ctx.stroke();
+    } else if (kind === 'market') {
+      /* Striped stalls. */
+      [-0.34, 0, 0.34].forEach(function (off, i) {
+        var sx = x + off * w, sw = w * 0.34, sh = w * 0.52;
+        ctx.fillStyle = '#8a5a33';
+        ctx.fillRect(sx - sw / 2, y - sh * 0.55, sw, sh * 0.55);
+        for (var st = 0; st < 5; st++) {
+          ctx.fillStyle = st % 2 ? '#fff6e0' : (i % 2 ? '#1f8a80' : '#c94f36');
+          ctx.beginPath();
+          var x0 = sx - sw * 0.62 + (st / 5) * sw * 1.24;
+          var x1 = sx - sw * 0.62 + ((st + 1) / 5) * sw * 1.24;
+          ctx.moveTo(x0, y - sh * 0.55);
+          ctx.lineTo((x0 + x1) / 2, y - sh * 1.02);
+          ctx.lineTo(x1, y - sh * 0.55);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = ['#e8b64c', '#c94f36', '#1f8a80'][i];
+        for (var gI = 0; gI < 4; gI++) {
+          ctx.beginPath();
+          ctx.arc(sx - sw * 0.32 + gI * sw * 0.21, y - sh * 0.60, sw * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    } else if (kind === 'well') {
+      ctx.fillStyle = '#b8a888';
+      ctx.beginPath(); ctx.ellipse(x, y - w * 0.10, w * 0.34, w * 0.30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = D.PAL.waterDeep;
+      ctx.beginPath(); ctx.ellipse(x, y - w * 0.26, w * 0.27, w * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,243,196,0.8)';
+      ctx.beginPath(); ctx.ellipse(x - w * 0.10, y - w * 0.29, w * 0.11, w * 0.04, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6b4226'; ctx.lineWidth = w * 0.04;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.30, y - w * 0.12); ctx.lineTo(x - w * 0.30, y - w * 0.78);
+      ctx.moveTo(x + w * 0.30, y - w * 0.12); ctx.lineTo(x + w * 0.30, y - w * 0.78);
+      ctx.stroke();
+      roof(ctx, x, y - w * 0.78, w * 0.82, w * 0.30);
+    } else if (kind === 'pan' || kind === 'ford' || kind === 'boat') {
+      /* Open places: flag, signpost, channel or planks. */
+      if (kind === 'boat') D.boat(ctx, x, y - w * 0.10, w * 1.15);
+      if (kind === 'ford') {
+        D.pool(ctx, x, y - w * 0.05, w * 1.5, w * 0.30);
+        ctx.fillStyle = '#8a5a33';
+        for (var pl = 0; pl < 5; pl++) {
+          ctx.save();
+          ctx.translate(x - w * 0.5 + pl * w * 0.25, y - w * 0.10 - (pl % 2) * w * 0.03);
+          ctx.rotate((pl % 2 ? -1 : 1) * 0.05);
+          ctx.fillRect(-w * 0.13, -w * 0.035, w * 0.26, w * 0.07);
+          ctx.restore();
+        }
+      }
+      if (kind === 'pan') {
+        ctx.strokeStyle = 'rgba(201,160,105,0.8)';
+        ctx.lineWidth = Math.max(1.5, w * 0.018);
+        for (var sq = 0; sq < 3; sq++) {
+          ctx.strokeRect(x - w * (0.55 - sq * 0.16), y - w * (0.30 - sq * 0.09),
+            w * (1.1 - sq * 0.32), w * (0.30 - sq * 0.09));
+        }
+      }
+      D.flagPole(ctx, x + w * 0.42, y, w * 0.85, hue || D.PAL.flag);
+    } else { /* house */
+      walls(ctx, x, y, w, h);
+      roof(ctx, x, y - h, w * 1.08, w * 0.44);
+      doorWindow(ctx, x, y, w, h);
+      /* Chimney with morning smoke. */
+      ctx.fillStyle = '#a85f4a';
+      ctx.fillRect(x + w * 0.24, y - h - w * 0.30, w * 0.13, w * 0.32);
+      ctx.fillStyle = 'rgba(240,238,232,0.7)';
+      for (var sm = 0; sm < 3; sm++) {
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.30 + sm * w * 0.13, y - h - w * 0.40 - sm * w * 0.11,
+          w * (0.07 + sm * 0.03), w * 0.045, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      D.flagPole(ctx, x - w * 0.58, y, w * 0.72, hue || D.PAL.flag);
+    }
+  };
+
+  /* A wooden name sign on the horizon: landmark name + distance, the
+     label a rider actually navigates by. */
+  D.nameSign = function (ctx, x, y, name, km, scale) {
+    scale = scale || 1;
+    ctx.font = '800 ' + Math.round(17 * scale) + 'px Georgia, serif';
+    var label = name + '  ' + km;
+    var tw = ctx.measureText(label).width + 22 * scale;
+    var th = 30 * scale;
+    ctx.fillStyle = 'rgba(43,29,18,0.45)';
+    D.rr(ctx, x - tw / 2 + 3, y - th / 2 + 4, tw, th, 7 * scale); ctx.fill();
+    var g = ctx.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0);
+    g.addColorStop(0, '#7a4e2a'); g.addColorStop(1, '#5f3c1f');
+    ctx.fillStyle = g;
+    D.rr(ctx, x - tw / 2, y - th / 2, tw, th, 7 * scale); ctx.fill();
+    ctx.strokeStyle = '#e8b64c';
+    ctx.lineWidth = 1.6 * scale;
+    D.rr(ctx, x - tw / 2 + 2, y - th / 2 + 2, tw - 4, th - 4, 6 * scale); ctx.stroke();
+    D.text(ctx, label, x, y + 1, 17 * scale, '#fff6e0', 'center', '800');
+    /* Post down to the ground. */
+    ctx.fillStyle = '#5f3c1f';
+    ctx.fillRect(x - 2.5 * scale, y + th / 2, 5 * scale, 26 * scale);
+  };
+
+  /* Route label painted on the ground ribbon itself: km + minutes. */
+  D.routeLabel = function (ctx, x, y, text, colour, size) {
+    ctx.font = '800 ' + size + 'px Georgia, serif';
+    var tw = ctx.measureText(text).width + size * 1.1;
+    var th = size * 1.55;
+    ctx.fillStyle = 'rgba(43,29,18,0.55)';
+    D.rr(ctx, x - tw / 2 + 2, y - th / 2 + 3, tw, th, th / 2); ctx.fill();
+    ctx.fillStyle = colour;
+    D.rr(ctx, x - tw / 2, y - th / 2, tw, th, th / 2); ctx.fill();
+    D.text(ctx, text, x, y + 1, size, '#fff6e0', 'center', '800');
+  };
+
+  /* Salt pile: a white cone with a stamped flag, foreground dressing. */
+  D.saltPile = function (ctx, x, y, w) {
+    D.longShadow(ctx, x, y, w * 0.9, w * 0.11, 0.30);
+    var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    g.addColorStop(0, '#fffdf4'); g.addColorStop(0.65, '#f7e7c4'); g.addColorStop(1, '#e0c48f');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, y);
+    ctx.quadraticCurveTo(x - w * 0.18, y - w * 0.52, x, y - w * 0.58);
+    ctx.quadraticCurveTo(x + w * 0.22, y - w * 0.50, x + w / 2, y);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(201,160,105,0.55)';
+    ctx.lineWidth = Math.max(1, w * 0.012);
+    for (var i = 1; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(x, y - w * 0.58 * (1 - i / 4) * 0.9, w * 0.5 * i / 4, w * 0.07 * i / 4, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+    D.flagPole(ctx, x, y - w * 0.54, w * 0.42, D.PAL.flag);
+  };
+
+  /* A row of district flags strung on a rope, for the gate frame. */
+  D.flagBunting = function (ctx, x0, y0, x1, y1, colours) {
+    ctx.strokeStyle = 'rgba(90,58,40,0.8)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + 46, x1, y1);
+    ctx.stroke();
+    var n = colours.length;
+    for (var i = 0; i < n; i++) {
+      var t = (i + 0.5) / n;
+      var px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2) + t * t * x1;
+      var py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (Math.max(y0, y1) + 46) + t * t * y1;
+      ctx.fillStyle = colours[i];
+      ctx.beginPath();
+      ctx.moveTo(px - 15, py);
+      ctx.lineTo(px + 15, py);
+      ctx.lineTo(px, py + 34);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.beginPath();
+      ctx.moveTo(px, py); ctx.lineTo(px + 15, py); ctx.lineTo(px, py + 34);
+      ctx.closePath(); ctx.fill();
+    }
+  };
+})();

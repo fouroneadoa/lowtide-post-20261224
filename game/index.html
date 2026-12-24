@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THE SALT LEDGER - salt is money, the tide takes a road every minute</title>
+<title>THE SALT LEDGER — every road dissolves behind you</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="stage">
-  <canvas id="game" width="1280" height="720" aria-label="THE SALT LEDGER open world game: salt is money, Mara Venn delivers 6 named letters"></canvas>
-  <div id="hint">1/2/3 or click: choose a priced route &nbsp;|&nbsp; WASD walk &nbsp;|&nbsp; E salt bicycle &nbsp;|&nbsp; Shift run &nbsp;|&nbsp; M map &nbsp;|&nbsp; P pause &nbsp;|&nbsp; R restart &nbsp;|&nbsp; N mute</div>
+  <canvas id="game" width="1280" height="720" aria-label="THE SALT LEDGER game canvas"></canvas>
+  <p id="fallback">WASD walk · E salt cart · 1/2/3 priced routes · M map · Shift run · R restart · P pause</p>
 </main>
-<script type="module" src="src/main.js"></script>
+<script src="src/world-data.js"></script>
+<script src="src/tasks-data.js"></script>
+<script src="src/route-pricing.js"></script>
+<script src="src/tide-system.js"></script>
+<script src="src/audio-bells.js"></script>
+<script src="src/render-flats.js"></script>
+<script src="src/render-people.js"></script>
+<script src="src/render-props.js"></script>
+<script src="src/minimap.js"></script>
+<script src="src/hud-panels.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/player-movement.js"></script>
+<script src="src/delivery-quests.js"></script>
+<script src="src/keepers.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>

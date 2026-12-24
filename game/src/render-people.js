@@ -1,398 +1,392 @@
-// render-people.js - Mara Venn and the keepers, drawn large and warm.
-// Mara: turmeric raincoat, red scarf in the wind, letter basket, salt
-// bicycle with spoked wheels. The human moment is the centre of every
-// frame: a letter changing hands while the water rises round their feet.
-import { INK, CREAM, TURMERIC, longShadow, roundRect } from './render-flats.js';
+/* THE SALT LEDGER — people and the salt cart.
+   Mara Venn, 17: brick-red coat, turmeric scarf flying right with the
+   morning wind, braid, leather satchel with the sealed letters. She is
+   drawn LARGE in the foreground of every frame — the human moment at
+   the centre, never a HUD number. Keepers share her figure language
+   with their district colours. Sun from the left, shadows to the right. */
+(function () {
+  'use strict';
+  var SL = window.SL = window.SL || {};
+  var D = SL.draw;
 
-export function drawWheel(ctx, x, y, r, phase) {
-  ctx.save();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = Math.max(2.4, r * 0.09);
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(61,36,23,0.75)';
-  ctx.lineWidth = Math.max(1.4, r * 0.045);
-  for (let i = 0; i < 8; i++) {
-    const a = phase + (i / 8) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-    ctx.stroke();
-  }
-  ctx.fillStyle = '#d99a1f';
-  ctx.beginPath(); ctx.arc(x, y, r * 0.14, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-
-export function drawSaltBicycle(ctx, x, y, s, phase, facing) {
-  const f = facing || 1;
-  longShadow(ctx, x, y, 120 * s, 30 * s, 0.34);
-  const rearX = x - 78 * s * f;
-  const frontX = x + 82 * s * f;
-  const wheelY = y - 42 * s;
-  drawWheel(ctx, rearX, wheelY, 42 * s, phase);
-  drawWheel(ctx, frontX, wheelY, 42 * s, phase * 1.02);
-  ctx.strokeStyle = '#1f7a76';
-  ctx.lineWidth = 8 * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(rearX, wheelY);
-  ctx.lineTo(x - 8 * s * f, y - 108 * s);   // seat tube
-  ctx.lineTo(frontX - 10 * s * f, y - 104 * s); // top tube
-  ctx.lineTo(frontX, wheelY);               // fork
-  ctx.moveTo(x - 8 * s * f, y - 108 * s);
-  ctx.lineTo(x + 4 * s * f, y - 52 * s);    // down to pedals
-  ctx.lineTo(rearX, wheelY);
-  ctx.moveTo(x + 4 * s * f, y - 52 * s);
-  ctx.lineTo(frontX - 10 * s * f, y - 104 * s);
-  ctx.stroke();
-  ctx.strokeStyle = '#5a3420';
-  ctx.lineWidth = 7 * s;
-  ctx.beginPath();
-  ctx.moveTo(x - 30 * s * f, y - 116 * s);
-  ctx.lineTo(x + 8 * s * f, y - 116 * s);
-  ctx.moveTo(frontX - 26 * s * f, y - 122 * s);
-  ctx.quadraticCurveTo(frontX - 6 * s * f, y - 132 * s, frontX + 12 * s * f, y - 120 * s);
-  ctx.stroke();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 5 * s;
-  const pa = phase * 1.6;
-  ctx.beginPath();
-  ctx.moveTo(x + 4 * s * f + Math.cos(pa) * 20 * s, y - 52 * s + Math.sin(pa) * 20 * s);
-  ctx.lineTo(x + 4 * s * f - Math.cos(pa) * 20 * s, y - 52 * s - Math.sin(pa) * 20 * s);
-  ctx.stroke();
-  const bx = frontX + 6 * s * f;
-  const by = y - 118 * s;
-  ctx.fillStyle = '#a86a34';
-  ctx.beginPath();
-  ctx.moveTo(bx - 30 * s, by);
-  ctx.lineTo(bx + 34 * s, by);
-  ctx.lineTo(bx + 26 * s, by + 42 * s);
-  ctx.lineTo(bx - 22 * s, by + 42 * s);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(90,52,32,0.7)';
-  ctx.lineWidth = 2.4 * s;
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath();
-    ctx.moveTo(bx - 28 * s + i * 4 * s, by + (12 + i * 12) * s);
-    ctx.lineTo(bx + 32 * s - i * 4 * s, by + (12 + i * 12) * s);
-    ctx.stroke();
-  }
-  drawEnvelope(ctx, bx - 8 * s, by - 16 * s, s * 0.9, -0.22, '#b4482f');
-  drawEnvelope(ctx, bx + 16 * s, by - 10 * s, s * 0.8, 0.18, '#31597f');
-  ctx.fillStyle = '#f3e2c2';
-  ctx.beginPath();
-  ctx.ellipse(rearX + 6 * s, y - 96 * s, 34 * s, 24 * s, -0.12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#b98d55';
-  ctx.lineWidth = 3 * s;
-  ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.font = 'bold ' + Math.round(17 * s) + 'px Verdana, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('SALT', rearX + 6 * s, y - 90 * s);
-}
-
-export function drawEnvelope(ctx, x, y, s, angle, seal) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle || 0);
-  ctx.fillStyle = '#fffaf0';
-  ctx.fillRect(-26 * s, -17 * s, 52 * s, 34 * s);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.4 * s;
-  ctx.strokeRect(-26 * s, -17 * s, 52 * s, 34 * s);
-  ctx.beginPath();
-  ctx.moveTo(-26 * s, -17 * s); ctx.lineTo(0, 4 * s); ctx.lineTo(26 * s, -17 * s);
-  ctx.stroke();
-  ctx.fillStyle = seal || '#b4482f';
-  ctx.beginPath(); ctx.arc(0, 6 * s, 7 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-
-export function drawMara(ctx, x, y, s, pose, phase, facing) {
-  const f = facing || 1;
-  const bob = pose === 'ride' ? Math.sin(phase * 2) * 3 * s : Math.sin(phase) * 2 * s;
-  const hipY = y - 118 * s + bob;
-  longShadow(ctx, x, y, 66 * s, 24 * s, 0.34);
-  ctx.strokeStyle = '#31597f';
-  ctx.lineWidth = 17 * s;
-  ctx.lineCap = 'round';
-  if (pose === 'ride') {
-    const pa = phase * 1.6;
-    ctx.beginPath();
-    ctx.moveTo(x, hipY);
-    ctx.lineTo(x + (16 + Math.cos(pa) * 22) * s * f, y - 78 * s + Math.sin(pa) * 16 * s);
-    ctx.lineTo(x + (6 + Math.cos(pa) * 24) * s * f, y - 50 * s + Math.sin(pa) * 20 * s);
-    ctx.stroke();
-    ctx.strokeStyle = '#274a6b';
-    ctx.beginPath();
-    ctx.moveTo(x, hipY);
-    ctx.lineTo(x + (10 - Math.cos(pa) * 22) * s * f, y - 80 * s - Math.sin(pa) * 16 * s);
-    ctx.lineTo(x + (2 - Math.cos(pa) * 24) * s * f, y - 52 * s - Math.sin(pa) * 20 * s);
-    ctx.stroke();
-  } else {
-    const step = pose === 'run' ? Math.sin(phase * 2) * 26 * s : 12 * s;
-    ctx.beginPath();
-    ctx.moveTo(x, hipY); ctx.lineTo(x + step * f, y - 56 * s); ctx.lineTo(x + (step + 8 * s) * f, y - 4 * s);
-    ctx.stroke();
-    ctx.strokeStyle = '#274a6b';
-    ctx.beginPath();
-    ctx.moveTo(x, hipY); ctx.lineTo(x - step * f, y - 56 * s); ctx.lineTo(x - (step + 4 * s) * f, y - 4 * s);
-    ctx.stroke();
-    // Boots in the shallows.
-    ctx.fillStyle = '#5a3420';
-    ctx.fillRect(x + step * f - 6 * s, y - 12 * s, 30 * s * f, 12 * s);
-    ctx.fillRect(x - step * f - 24 * s * f, y - 12 * s, 30 * s * f, 12 * s);
-  }
-  // Turmeric raincoat, sunlit left edge, shaded right.
-  const coat = ctx.createLinearGradient(x - 44 * s, hipY, x + 48 * s, hipY);
-  coat.addColorStop(0, '#f4bc2e');
-  coat.addColorStop(0.55, TURMERIC);
-  coat.addColorStop(1, '#c07f10');
-  ctx.fillStyle = coat;
-  ctx.beginPath();
-  ctx.moveTo(x - 30 * s, hipY - 74 * s);
-  ctx.quadraticCurveTo(x, hipY - 92 * s, x + 32 * s, hipY - 74 * s);
-  ctx.lineTo(x + 46 * s, hipY + 34 * s);
-  ctx.quadraticCurveTo(x, hipY + 48 * s, x - 46 * s, hipY + 34 * s);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(122,74,16,0.8)';
-  ctx.lineWidth = 3 * s;
-  ctx.beginPath();
-  ctx.moveTo(x + 2 * s, hipY - 80 * s); ctx.lineTo(x + 4 * s, hipY + 40 * s);
-  ctx.stroke();
-  ctx.fillStyle = '#7a4a10';
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath(); ctx.arc(x + 12 * s, hipY - 52 * s + i * 30 * s, 4 * s, 0, Math.PI * 2); ctx.fill();
-  }
-  // Letter satchel at her hip.
-  ctx.fillStyle = '#8c5a2a';
-  roundRect(ctx, x - 52 * s, hipY + 2 * s, 40 * s, 34 * s, 6 * s);
-  ctx.fill();
-  drawEnvelope(ctx, x - 32 * s, hipY + 2 * s, s * 0.62, -0.14, '#d99a1f');
-  // Arms. 'hand' reaches forward with the letter; 'ride' holds the bars.
-  ctx.strokeStyle = '#d99a1f';
-  ctx.lineWidth = 15 * s;
-  const shoulderY = hipY - 62 * s;
-  if (pose === 'hand') {
-    ctx.beginPath();
-    ctx.moveTo(x + 22 * s * f, shoulderY);
-    ctx.lineTo(x + 74 * s * f, shoulderY + 26 * s);
-    ctx.stroke();
-    ctx.fillStyle = '#f2c49b';
-    ctx.beginPath(); ctx.arc(x + 80 * s * f, shoulderY + 28 * s, 10 * s, 0, Math.PI * 2); ctx.fill();
-    drawEnvelope(ctx, x + 104 * s * f, shoulderY + 22 * s, s * 1.05, 0.08 * f, '#d99a1f');
-    ctx.strokeStyle = '#c07f10';
-    ctx.beginPath();
-    ctx.moveTo(x - 24 * s * f, shoulderY);
-    ctx.lineTo(x - 44 * s * f, shoulderY + 52 * s);
-    ctx.stroke();
-  } else if (pose === 'ride') {
-    ctx.beginPath();
-    ctx.moveTo(x + 22 * s * f, shoulderY);
-    ctx.lineTo(x + 72 * s * f, shoulderY + 44 * s);
-    ctx.stroke();
-    ctx.fillStyle = '#f2c49b';
-    ctx.beginPath(); ctx.arc(x + 76 * s * f, shoulderY + 46 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
-  } else {
-    const swing = Math.sin(phase * 2) * 18 * s;
-    ctx.beginPath();
-    ctx.moveTo(x + 24 * s * f, shoulderY);
-    ctx.lineTo(x + (40 * f + swing) * s, shoulderY + 56 * s);
-    ctx.stroke();
-    ctx.strokeStyle = '#c07f10';
-    ctx.beginPath();
-    ctx.moveTo(x - 24 * s * f, shoulderY);
-    ctx.lineTo(x + (-40 * f - swing) * s, shoulderY + 56 * s);
-    ctx.stroke();
-  }
-  // Head: warm skin, dark hair bun, determined face.
-  const headY = hipY - 112 * s;
-  ctx.fillStyle = '#f2c49b';
-  ctx.beginPath(); ctx.arc(x + 4 * s * f, headY, 27 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3a2418';
-  ctx.beginPath();
-  ctx.arc(x + 2 * s * f, headY - 4 * s, 28 * s, Math.PI * 1.02, Math.PI * 1.98);
-  ctx.quadraticCurveTo(x + 16 * s * f, headY - 18 * s, x - 2 * s, headY - 14 * s);
-  ctx.quadraticCurveTo(x - 22 * s * f, headY - 12 * s, x - 26 * s * f, headY + 8 * s);
-  ctx.quadraticCurveTo(x - 30 * s * f, headY - 16 * s, x - 24 * s * f, headY - 24 * s);
-  ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.arc(x - 22 * s * f, headY - 24 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#c22e22';
-  ctx.beginPath(); ctx.arc(x - 22 * s * f, headY - 24 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
-  // Eye, brow, smile.
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(x + 16 * s * f, headY + 2 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3 * s;
-  ctx.beginPath();
-  ctx.moveTo(x + 8 * s * f, headY - 7 * s); ctx.lineTo(x + 22 * s * f, headY - 8 * s);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(x + 14 * s * f, headY + 11 * s, 8 * s, 0.15, Math.PI * 0.75);
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(232,130,90,0.55)';
-  ctx.beginPath(); ctx.arc(x + 8 * s * f, headY + 12 * s, 7 * s, 0, Math.PI * 2); ctx.fill();
-  // Red scarf streaming behind her, against the wind.
-  ctx.fillStyle = '#c22e22';
-  ctx.beginPath();
-  ctx.moveTo(x - 6 * s * f, headY + 26 * s);
-  ctx.quadraticCurveTo(x - 74 * s * f, headY + 14 * s + Math.sin(phase * 3) * 7 * s,
-    x - 118 * s * f, headY + 38 * s + Math.sin(phase * 3 + 1) * 9 * s);
-  ctx.quadraticCurveTo(x - 66 * s * f, headY + 44 * s, x - 4 * s * f, headY + 42 * s);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#a8231a';
-  ctx.beginPath();
-  ctx.ellipse(x + 2 * s * f, headY + 30 * s, 24 * s, 11 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// A named keeper standing in the flats. Ansel gets grey bun, shawl, cane.
-export function drawKeeper(ctx, x, y, s, keeper, phase, reaching) {
-  const isAnsel = keeper && keeper.name === 'Keeper Ansel';
-  longShadow(ctx, x, y, 52 * s, 20 * s, 0.32);
-  const coat = keeper ? keeper.coat : '#7a4a8c';
-  // Long skirt / coat to the waterline.
-  const grad = ctx.createLinearGradient(x - 36 * s, y, x + 38 * s, y);
-  grad.addColorStop(0, coat);
-  grad.addColorStop(1, 'rgba(40,24,16,0.85)');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.moveTo(x - 24 * s, y - 132 * s);
-  ctx.quadraticCurveTo(x, y - 146 * s, x + 24 * s, y - 132 * s);
-  ctx.lineTo(x + 42 * s, y - 2 * s);
-  ctx.quadraticCurveTo(x, y + 8 * s, x - 42 * s, y - 2 * s);
-  ctx.closePath(); ctx.fill();
-  // Shawl.
-  ctx.fillStyle = isAnsel ? '#8c2f3a' : 'rgba(255,246,224,0.85)';
-  ctx.beginPath();
-  ctx.moveTo(x - 28 * s, y - 128 * s);
-  ctx.lineTo(x + 28 * s, y - 128 * s);
-  ctx.lineTo(x, y - 66 * s);
-  ctx.closePath(); ctx.fill();
-  // Arms: reaching for the letter, or resting on a cane.
-  ctx.strokeStyle = coat;
-  ctx.lineWidth = 13 * s;
-  ctx.lineCap = 'round';
-  if (reaching) {
-    ctx.beginPath();
-    ctx.moveTo(x - 20 * s, y - 118 * s);
-    ctx.lineTo(x - 66 * s, y - 92 * s);
-    ctx.stroke();
-    ctx.fillStyle = '#e8b98d';
-    ctx.beginPath(); ctx.arc(x - 72 * s, y - 90 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(x + 22 * s, y - 118 * s);
-    ctx.lineTo(x + 40 * s, y - 66 * s);
-    ctx.stroke();
-  }
-  if (isAnsel) {
-    ctx.strokeStyle = '#5a3420';
-    ctx.lineWidth = 6 * s;
-    ctx.beginPath();
-    ctx.moveTo(x + 44 * s, y - 74 * s);
-    ctx.lineTo(x + 52 * s, y - 2 * s);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x + 38 * s, y - 78 * s, 10 * s, Math.PI, Math.PI * 2.1);
-    ctx.stroke();
-  }
-  // Head.
-  const headY = y - 158 * s;
-  ctx.fillStyle = '#e8b98d';
-  ctx.beginPath(); ctx.arc(x, headY, 24 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = isAnsel ? '#d8d2c8' : '#3a2418';
-  ctx.beginPath();
-  ctx.arc(x, headY - 7 * s, 25 * s, Math.PI * 0.95, Math.PI * 2.05);
-  ctx.quadraticCurveTo(x + 24 * s, headY + 8 * s, x + 14 * s, headY + 12 * s);
-  ctx.quadraticCurveTo(x - 12 * s, headY, x - 24 * s, headY + 10 * s);
-  ctx.closePath(); ctx.fill();
-  if (isAnsel) {
-    ctx.beginPath(); ctx.arc(x + 16 * s, headY - 24 * s, 11 * s, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(x - 9 * s, headY + 2 * s, 3 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(x + 9 * s, headY + 2 * s, 3 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.6 * s;
-  ctx.beginPath();
-  ctx.arc(x, headY + 9 * s, 8 * s, 0.2, Math.PI * 0.8);
-  ctx.stroke();
-  if (isAnsel) {
-    // Spectacles.
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath(); ctx.arc(x - 9 * s, headY + 2 * s, 8 * s, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + 9 * s, headY + 2 * s, 8 * s, 0, Math.PI * 2); ctx.stroke();
-  }
-  // Name label above the head.
-  if (keeper && s > 0.4) {
+  /* Mara standing/walking, feet at (x,y), height h. pose: 'stand' |
+     'pull' (hauling the cart) | 'push' | 'wave' | 'read'. */
+  D.mara = function (ctx, x, y, h, pose) {
+    pose = pose || 'stand';
+    var u = h / 100;
+    D.longShadow(ctx, x, y, h * 0.62, h * 0.075, 0.32);
+    var lean = pose === 'pull' ? 0.16 : pose === 'push' ? -0.10 : 0.03;
     ctx.save();
-    const size = Math.max(13, Math.min(18, Math.round(15 * s)));
-    ctx.font = 'bold ' + size + 'px Verdana, sans-serif';
-    const w = ctx.measureText(keeper.name).width + 18;
-    ctx.fillStyle = 'rgba(255,246,224,0.94)';
-    roundRect(ctx, x - w / 2, headY - 52 * s, w, size + 12, 8);
-    ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.translate(x, y);
+    ctx.rotate(lean * 0.35);
+    /* Boots and legs, mid-stride. */
+    ctx.strokeStyle = '#4a3220';
+    ctx.lineWidth = 7 * u;
+    ctx.lineCap = 'round';
+    var stride = pose === 'stand' || pose === 'read' ? 4 : 13;
+    ctx.beginPath();
+    ctx.moveTo(-3 * u, -34 * u); ctx.lineTo(-stride * u, -14 * u); ctx.lineTo(-(stride + 3) * u, -1 * u);
+    ctx.moveTo(3 * u, -34 * u); ctx.lineTo(stride * 0.8 * u, -16 * u); ctx.lineTo((stride + 6) * u, -2 * u);
     ctx.stroke();
-    ctx.fillStyle = INK;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(keeper.name, x, headY - 52 * s + (size + 12) / 2 + 1);
+    /* Boots, mud-caked pink. */
+    ctx.fillStyle = '#5a3a28';
+    [[-(stride + 3), -3], [stride + 6, -4]].forEach(function (b) {
+      ctx.beginPath();
+      ctx.ellipse(b[0] * u + 3 * u, b[1] * u, 7 * u, 3.4 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c98a6d';
+      ctx.beginPath();
+      ctx.ellipse(b[0] * u + 5 * u, b[1] * u - 1.6 * u, 4.4 * u, 1.8 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5a3a28';
+    });
+    /* Coat: brick red, flared skirt, lit left edge, shaded right. */
+    var coat = ctx.createLinearGradient(-16 * u, 0, 16 * u, 0);
+    coat.addColorStop(0, '#d2543f');
+    coat.addColorStop(0.55, '#b83a2e');
+    coat.addColorStop(1, '#8c2a20');
+    ctx.fillStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(-9 * u, -78 * u);
+    ctx.quadraticCurveTo(-15 * u, -52 * u, -17 * u, -30 * u);
+    ctx.quadraticCurveTo(0, -24 * u, 17 * u, -30 * u);
+    ctx.quadraticCurveTo(14 * u, -54 * u, 9 * u, -78 * u);
+    ctx.quadraticCurveTo(0, -83 * u, -9 * u, -78 * u);
+    ctx.closePath(); ctx.fill();
+    /* Coat hem salt dust. */
+    ctx.fillStyle = 'rgba(253,240,210,0.75)';
+    ctx.beginPath();
+    ctx.ellipse(0, -28 * u, 16 * u, 3.2 * u, 0, 0, Math.PI);
+    ctx.fill();
+    /* Belt and brass buckle. */
+    ctx.fillStyle = '#6b4226';
+    ctx.fillRect(-11 * u, -56 * u, 22 * u, 5 * u);
+    ctx.fillStyle = '#e8b64c';
+    ctx.fillRect(-3 * u, -55.4 * u, 6 * u, 3.8 * u);
+    /* Satchel with letter corners poking out. */
+    ctx.save();
+    ctx.translate(13 * u, -50 * u);
+    ctx.rotate(0.10);
+    ctx.fillStyle = '#fff6e0';
+    ctx.fillRect(-6 * u, -13 * u, 9 * u, 8 * u);
+    ctx.fillRect(1 * u, -14 * u, 8 * u, 8 * u);
+    ctx.fillStyle = '#c94f36';
+    ctx.beginPath(); ctx.arc(5 * u, -10 * u, 2 * u, 0, Math.PI * 2); ctx.fill();
+    var sat = ctx.createLinearGradient(-9 * u, 0, 9 * u, 0);
+    sat.addColorStop(0, '#8a5a33'); sat.addColorStop(1, '#5f3c1f');
+    ctx.fillStyle = sat;
+    D.rr(ctx, -9 * u, -8 * u, 18 * u, 17 * u, 3 * u); ctx.fill();
+    ctx.fillStyle = '#6b4226';
+    D.rr(ctx, -9 * u, -8 * u, 18 * u, 7 * u, 3 * u); ctx.fill();
+    ctx.fillStyle = '#e8b64c';
+    ctx.beginPath(); ctx.arc(0, -1 * u, 2.2 * u, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-  }
-}
-
-// Speech bubble with a tail, cream paper and brown ink.
-export function drawSpeech(ctx, x, y, text, tailX, tailY, size) {
-  ctx.save();
-  const fs = size || 19;
-  ctx.font = 'bold ' + fs + 'px Georgia, serif';
-  const w = ctx.measureText(text).width + 34;
-  const h = fs + 26;
-  ctx.fillStyle = 'rgba(61,36,23,0.35)';
-  roundRect(ctx, x - w / 2 + 5, y - h / 2 + 6, w, h, 14);
-  ctx.fill();
-  ctx.fillStyle = CREAM;
-  roundRect(ctx, x - w / 2, y - h / 2, w, h, 14);
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.6;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x - 14, y + h / 2 - 2);
-  ctx.lineTo(x + Math.max(-60, Math.min(60, (tailX - x) * 0.3)), y + h / 2 + 24);
-  ctx.lineTo(x + 22, y + h / 2 - 2);
-  ctx.closePath();
-  ctx.fillStyle = CREAM;
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 1);
-  ctx.restore();
-  return { w, h };
-}
-
-// Floodwater round feet and wheels: turquoise rings and splashes.
-export function drawWaterRoundFeet(ctx, x, y, s, phase) {
-  ctx.save();
-  ctx.strokeStyle = 'rgba(47,168,160,0.85)';
-  ctx.lineWidth = 3.4 * s;
-  for (let i = 0; i < 3; i++) {
-    const r = (34 + i * 26 + Math.sin(phase * 2 + i) * 5) * s;
+    /* Satchel strap across the coat. */
+    ctx.strokeStyle = '#5f3c1f';
+    ctx.lineWidth = 3.4 * u;
     ctx.beginPath();
-    ctx.ellipse(x, y + 4 * s, r, r * 0.3, 0, 0.15, Math.PI - 0.15);
+    ctx.moveTo(-8 * u, -76 * u); ctx.lineTo(12 * u, -52 * u);
     ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(127,212,204,0.8)';
-  for (let i = 0; i < 9; i++) {
-    const a = i * 0.8 + phase;
+    /* Arms by pose. */
+    ctx.strokeStyle = '#a33327';
+    ctx.lineWidth = 6.4 * u;
+    if (pose === 'pull') {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -74 * u); ctx.lineTo(-20 * u, -58 * u); ctx.lineTo(-30 * u, -46 * u);
+      ctx.moveTo(8 * u, -74 * u); ctx.lineTo(-6 * u, -56 * u); ctx.lineTo(-28 * u, -44 * u);
+      ctx.stroke();
+    } else if (pose === 'wave') {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -74 * u); ctx.lineTo(-16 * u, -56 * u);
+      ctx.moveTo(8 * u, -74 * u); ctx.lineTo(20 * u, -92 * u);
+      ctx.stroke();
+    } else if (pose === 'read') {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -74 * u); ctx.lineTo(-7 * u, -58 * u);
+      ctx.moveTo(8 * u, -74 * u); ctx.lineTo(9 * u, -58 * u);
+      ctx.stroke();
+      /* The letter, held open. */
+      ctx.fillStyle = '#fff6e0';
+      ctx.save();
+      ctx.translate(1 * u, -62 * u); ctx.rotate(-0.06);
+      ctx.fillRect(-11 * u, -8 * u, 22 * u, 15 * u);
+      ctx.strokeStyle = 'rgba(43,29,18,0.5)'; ctx.lineWidth = 1 * u;
+      for (var i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-8 * u, -4 * u + i * 3.4 * u);
+        ctx.lineTo(8 * u, -4 * u + i * 3.4 * u);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#c94f36';
+      ctx.beginPath(); ctx.arc(7 * u, 4 * u, 2.4 * u, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -74 * u); ctx.lineTo(-17 * u, -54 * u);
+      ctx.moveTo(8 * u, -74 * u); ctx.lineTo(15 * u, -56 * u);
+      ctx.stroke();
+    }
+    /* Hands. */
+    ctx.fillStyle = '#e8b08a';
+    [[-17, -54], [15, -56]].forEach(function (hd) {
+      if (pose !== 'stand') return;
+      ctx.beginPath(); ctx.arc(hd[0] * u, hd[1] * u, 3.2 * u, 0, Math.PI * 2); ctx.fill();
+    });
+    /* Head: warm skin, sunlit left cheek. */
+    var skin = ctx.createLinearGradient(-8 * u, 0, 8 * u, 0);
+    skin.addColorStop(0, '#f2c49b'); skin.addColorStop(1, '#d99a6d');
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -88 * u, 9.5 * u, 0, Math.PI * 2); ctx.fill();
+    /* Hair: dark braid over the shoulder, wind-blown strands right. */
+    ctx.fillStyle = '#3a2417';
     ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * 52 * s, y - Math.abs(Math.sin(a * 2)) * 20 * s, 3.4 * s, 0, Math.PI * 2);
+    ctx.arc(0, -89.5 * u, 9.6 * u, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.quadraticCurveTo(4 * u, -93.5 * u, 0, -93 * u);
+    ctx.quadraticCurveTo(-5 * u, -93.5 * u, -9.4 * u, -90.5 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-8.6 * u, -84 * u, 2.6 * u, 6.5 * u, 0.15, 0, Math.PI * 2);
     ctx.fill();
-  }
-  ctx.restore();
-}
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 4.6 * u;
+    ctx.beginPath();
+    ctx.moveTo(7 * u, -84 * u);
+    ctx.quadraticCurveTo(13 * u, -72 * u, 11 * u, -60 * u);
+    ctx.stroke();
+    ctx.fillStyle = '#e8b64c';
+    ctx.beginPath(); ctx.arc(11 * u, -59 * u, 2.4 * u, 0, Math.PI * 2); ctx.fill();
+    /* Face: determined eyes looking right, toward the road ahead. */
+    ctx.fillStyle = '#2b1d12';
+    ctx.beginPath(); ctx.arc(3.4 * u, -88 * u, 1.15 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(7.6 * u, -88 * u, 1.15 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,29,18,0.8)';
+    ctx.lineWidth = 1.1 * u;
+    ctx.beginPath();
+    ctx.moveTo(1.6 * u, -91 * u); ctx.lineTo(5 * u, -91.6 * u);
+    ctx.moveTo(6 * u, -91.6 * u); ctx.lineTo(9.2 * u, -91 * u);
+    ctx.stroke();
+    ctx.strokeStyle = '#a34a3a';
+    ctx.beginPath();
+    ctx.arc(5.4 * u, -82.6 * u, 2.6 * u, Math.PI * 0.15, Math.PI * 0.8);
+    ctx.stroke();
+    /* Cheek flush from the cold morning. */
+    ctx.fillStyle = 'rgba(217,110,90,0.45)';
+    ctx.beginPath(); ctx.ellipse(-3 * u, -84.5 * u, 3 * u, 1.9 * u, 0, 0, Math.PI * 2); ctx.fill();
+    /* Turmeric scarf, flying right. */
+    ctx.fillStyle = '#e8b64c';
+    ctx.beginPath();
+    ctx.ellipse(0, -79.5 * u, 7.4 * u, 2.9 * u, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6 * u, -80 * u);
+    ctx.quadraticCurveTo(20 * u, -80 * u, 31 * u, -71 * u);
+    ctx.quadraticCurveTo(19 * u, -70 * u, 8 * u, -76 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c98a1b';
+    ctx.beginPath();
+    ctx.moveTo(6 * u, -77 * u);
+    ctx.quadraticCurveTo(22 * u, -79 * u, 34 * u, -74.6 * u);
+    ctx.quadraticCurveTo(20 * u, -72.6 * u, 8 * u, -74.4 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+
+  /* The salt cart: two big wheels, sacks of ledger salt, letter box,
+     turmeric flag. Centre of the cart bed at (x,y), width w. */
+  D.cart = function (ctx, x, y, w, opts) {
+    opts = opts || {};
+    var u = w / 100;
+    D.longShadow(ctx, x, y + 26 * u, w * 0.72, w * 0.09, 0.34);
+    /* Wheels with spokes, mud on the rims. */
+    [-32, 32].forEach(function (off) {
+      var wx = x + off * u, wy = y + 16 * u, wr = 17 * u;
+      ctx.strokeStyle = '#5f3c1f';
+      ctx.lineWidth = 4.4 * u;
+      ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(201,138,109,0.9)';
+      ctx.lineWidth = 2.6 * u;
+      ctx.beginPath(); ctx.arc(wx, wy, wr, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+      ctx.strokeStyle = '#8a5a33';
+      ctx.lineWidth = 2.4 * u;
+      for (var s = 0; s < 6; s++) {
+        var a = (s / 6) * Math.PI * 2 + (opts.wheelAngle || 0.4);
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#e8b64c';
+      ctx.beginPath(); ctx.arc(wx, wy, 3.6 * u, 0, Math.PI * 2); ctx.fill();
+    });
+    /* Axle and shafts reaching left toward Mara's hands. */
+    ctx.strokeStyle = '#6b4226';
+    ctx.lineWidth = 4 * u;
+    ctx.beginPath(); ctx.moveTo(x - 32 * u, y + 16 * u); ctx.lineTo(x + 32 * u, y + 16 * u); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 30 * u, y + 8 * u); ctx.lineTo(x - 78 * u, y - 8 * u);
+    ctx.moveTo(x - 30 * u, y + 14 * u); ctx.lineTo(x - 76 * u, y - 2 * u);
+    ctx.stroke();
+    /* Bed: planks lit left, shaded right. */
+    var bed = ctx.createLinearGradient(x - 46 * u, 0, x + 46 * u, 0);
+    bed.addColorStop(0, '#a06a3a'); bed.addColorStop(1, '#6f4525');
+    ctx.fillStyle = bed;
+    D.rr(ctx, x - 46 * u, y - 16 * u, 92 * u, 26 * u, 4 * u); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,29,18,0.45)';
+    ctx.lineWidth = 1.6 * u;
+    for (var p = 1; p < 4; p++) {
+      ctx.beginPath();
+      ctx.moveTo(x - 46 * u, y - 16 * u + p * 6.5 * u);
+      ctx.lineTo(x + 46 * u, y - 16 * u + p * 6.5 * u);
+      ctx.stroke();
+    }
+    /* Salt sacks, stamped. */
+    [[-26, -27, 27], [2, -30, 30], [28, -25, 23]].forEach(function (sack, i) {
+      var sg = ctx.createLinearGradient(x + (sack[0] - 14) * u, 0, x + (sack[0] + 14) * u, 0);
+      sg.addColorStop(0, '#fdf3dc'); sg.addColorStop(1, '#e3cfa5');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.ellipse(x + sack[0] * u, y + sack[1] * u, sack[2] * 0.52 * u, sack[2] * 0.40 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = i % 2 ? '#1f8a80' : '#c94f36';
+      ctx.beginPath();
+      ctx.arc(x + sack[0] * u, y + sack[1] * u, 4.6 * u, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff6e0';
+      D.text(ctx, 'S', x + sack[0] * u, y + sack[1] * u + 0.5 * u, 7 * u, '#fff6e0', 'center', '800');
+    });
+    /* Letter box, turmeric, with the sealed letter visible. */
+    ctx.fillStyle = '#e8b64c';
+    D.rr(ctx, x + 30 * u, y - 46 * u, 20 * u, 24 * u, 3 * u); ctx.fill();
+    ctx.fillStyle = '#c98a1b';
+    ctx.fillRect(x + 30 * u, y - 46 * u, 20 * u, 6 * u);
+    ctx.fillStyle = '#2b1d12';
+    ctx.fillRect(x + 34 * u, y - 36 * u, 12 * u, 2.6 * u);
+    if (opts.wetLetter) {
+      ctx.save();
+      ctx.translate(x + 40 * u, y - 52 * u);
+      ctx.rotate(0.18);
+      ctx.fillStyle = '#d8c9a8';
+      ctx.fillRect(-11 * u, -8 * u, 22 * u, 15 * u);
+      ctx.fillStyle = 'rgba(31,138,128,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(0, 3 * u, 10 * u, 4.4 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8c2a20';
+      ctx.beginPath(); ctx.arc(6 * u, 3 * u, 2.6 * u, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    /* Flag on the cart corner. */
+    D.flagPole(ctx, x + 44 * u, y - 14 * u, 52 * u, '#e8b64c');
+  };
+
+  /* A keeper figure in district colours, feet at (x,y), height h. */
+  D.keeper = function (ctx, x, y, h, colour, pose) {
+    var u = h / 100;
+    D.longShadow(ctx, x, y, h * 0.55, h * 0.07, 0.30);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#4a3220';
+    ctx.lineWidth = 6.6 * u; ctx.lineCap = 'round';
+    var stride = pose === 'haul' ? 14 : 5;
+    ctx.beginPath();
+    ctx.moveTo(-3 * u, -32 * u); ctx.lineTo(-stride * u, -2 * u);
+    ctx.moveTo(3 * u, -32 * u); ctx.lineTo(stride * u, -2 * u);
+    ctx.stroke();
+    var coat = ctx.createLinearGradient(-15 * u, 0, 15 * u, 0);
+    coat.addColorStop(0, colour); coat.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(-9 * u, -76 * u);
+    ctx.quadraticCurveTo(-16 * u, -50 * u, -15 * u, -28 * u);
+    ctx.quadraticCurveTo(0, -23 * u, 15 * u, -28 * u);
+    ctx.quadraticCurveTo(14 * u, -52 * u, 9 * u, -76 * u);
+    ctx.quadraticCurveTo(0, -81 * u, -9 * u, -76 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(4 * u, -78 * u);
+    ctx.quadraticCurveTo(14 * u, -52 * u, 15 * u, -28 * u);
+    ctx.quadraticCurveTo(8 * u, -25 * u, 4 * u, -26 * u);
+    ctx.closePath(); ctx.fill();
+    /* Apron. */
+    ctx.fillStyle = 'rgba(253,243,220,0.92)';
+    ctx.beginPath();
+    ctx.moveTo(-7 * u, -58 * u); ctx.lineTo(7 * u, -58 * u);
+    ctx.lineTo(9 * u, -30 * u); ctx.lineTo(-9 * u, -30 * u);
+    ctx.closePath(); ctx.fill();
+    /* Arms: hauling a rope, or open in welcome. */
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 6 * u;
+    if (pose === 'haul') {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -72 * u); ctx.lineTo(16 * u, -58 * u);
+      ctx.moveTo(8 * u, -72 * u); ctx.lineTo(26 * u, -52 * u);
+      ctx.stroke();
+      ctx.strokeStyle = '#8a5a33';
+      ctx.lineWidth = 3 * u;
+      ctx.beginPath();
+      ctx.moveTo(26 * u, -52 * u); ctx.lineTo(64 * u, -38 * u);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-8 * u, -72 * u); ctx.lineTo(-19 * u, -60 * u);
+      ctx.moveTo(8 * u, -72 * u); ctx.lineTo(19 * u, -62 * u);
+      ctx.stroke();
+    }
+    /* Head with keeper's cap. */
+    ctx.fillStyle = '#e8b08a';
+    ctx.beginPath(); ctx.arc(0, -86 * u, 9 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3a2417';
+    ctx.beginPath(); ctx.arc(-1 * u, -89 * u, 9.2 * u, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8b64c';
+    ctx.fillRect(-10 * u, -94.5 * u, 20 * u, 3.2 * u);
+    ctx.fillStyle = '#2b1d12';
+    ctx.beginPath(); ctx.arc(3 * u, -86 * u, 1.1 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(7 * u, -86 * u, 1.1 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  /* Reed boat with boatman poling, centre at (x,y), length w. */
+  D.boat = function (ctx, x, y, w) {
+    var u = w / 100;
+    ctx.fillStyle = 'rgba(15,110,107,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(x + 8 * u, y + 12 * u, w * 0.58, w * 0.10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* Hull: woven reeds, upturned bow. */
+    var hull = ctx.createLinearGradient(x - 50 * u, 0, x + 50 * u, 0);
+    hull.addColorStop(0, '#c9a24d'); hull.addColorStop(1, '#8a6b2a');
+    ctx.fillStyle = hull;
+    ctx.beginPath();
+    ctx.moveTo(x - 52 * u, y - 16 * u);
+    ctx.quadraticCurveTo(x - 40 * u, y + 10 * u, x, y + 13 * u);
+    ctx.quadraticCurveTo(x + 42 * u, y + 10 * u, x + 54 * u, y - 22 * u);
+    ctx.quadraticCurveTo(x + 30 * u, y - 8 * u, x, y - 7 * u);
+    ctx.quadraticCurveTo(x - 32 * u, y - 8 * u, x - 52 * u, y - 16 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,64,24,0.6)';
+    ctx.lineWidth = 1.8 * u;
+    for (var i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x - 46 * u + i * 4 * u, y - 8 * u + i * 4.6 * u);
+      ctx.quadraticCurveTo(x, y + 2 * u + i * 3.4 * u, x + 48 * u - i * 5 * u, y - 12 * u + i * 4.6 * u);
+      ctx.stroke();
+    }
+    /* Parcels and the letter box aboard. */
+    ctx.fillStyle = '#fdf3dc';
+    D.rr(ctx, x - 30 * u, y - 22 * u, 22 * u, 15 * u, 3 * u); ctx.fill();
+    ctx.fillStyle = '#e8b64c';
+    D.rr(ctx, x - 4 * u, y - 26 * u, 17 * u, 19 * u, 3 * u); ctx.fill();
+    ctx.fillStyle = '#2b1d12';
+    ctx.fillRect(x, y - 19 * u, 9 * u, 2.2 * u);
+    /* Boatman standing, pole in the water. */
+    D.keeper(ctx, x + 30 * u, y - 6 * u, 62 * u, '#1f7a72', 'haul');
+    ctx.strokeStyle = '#6b4226';
+    ctx.lineWidth = 3.4 * u;
+    ctx.beginPath();
+    ctx.moveTo(x + 44 * u, y - 44 * u);
+    ctx.lineTo(x + 62 * u, y + 16 * u);
+    ctx.stroke();
+    D.flagPole(ctx, x - 48 * u, y - 12 * u, 44 * u, '#1f8a80');
+  };
+})();
