@@ -53,20 +53,21 @@
       { x: 500, y: 472, w: 64 }, { x: 612, y: 364, w: 38 }
     ], '#1a918a', '#0f4f49', { seed: 23 });
     D.routeLabel(ctx, 548, 448, 'A · 2.7 km · 14 min', '#9a6b14', 19);
-    D.routeLabel(ctx, 668, 556, 'B · 1.8 km · 9 min', '#a33327', 19);
+    D.routeLabel(ctx, 724, 556, 'B · 1.8 km · 9 min', '#a33327', 19);
     D.routeLabel(ctx, 128, 462, 'C · 3.1 km · 17 min', '#0f6e6b', 19);
 
     /* The road behind her, dissolving: from the bottom-left corner up
        to her wheels, cracked, bubbling, red-flagged, gone. */
     D.dissolvingRoad(ctx, [
-      { x: 30, y: 716, w: 210 }, { x: 120, y: 652, w: 168 },
-      { x: 205, y: 600, w: 132 }, { x: 278, y: 562, w: 100 }
+      { x: 86, y: 716, w: 200 }, { x: 160, y: 648, w: 164 },
+      { x: 228, y: 596, w: 130 }, { x: 292, y: 558, w: 98 }
     ], 0.7);
-    D.routeLabel(ctx, 104, 660, 'road behind: GONE', '#7e2a1a', 16);
 
     /* Mara, large, hauling the salt cart at the fork. */
     D.cart(ctx, 428, 574, 252, { wheelAngle: 0.5 });
     D.mara(ctx, 252, 668, 308, 'pull');
+    D.foreground(ctx, W, H, 101);
+    D.routeLabel(ctx, 150, 648, 'road behind: GONE', '#7e2a1a', 16);
     D.routeLabel(ctx, 252, 338, 'Mara Venn, 17 · letter 5 of 6', '#7e2a1a', 16);
 
     /* Panels: rule, ledger chip, big minimap, compact price panel. */
@@ -146,6 +147,7 @@
     ctx.beginPath(); ctx.arc(44, 24, 12, 0, Math.PI * 2); ctx.fill();
     D.text(ctx, 'S', 44, 25, 14, '#fff6e0', 'center', '800');
     ctx.restore();
+    D.foreground(ctx, W, H, 202);
     D.routeLabel(ctx, 612, 404, 'LETTER WET  −60', '#a33327', 26);
     /* Crust countdown. */
     D.card(ctx, 16, 82, 300, 104, '#ffe9d6');
@@ -197,6 +199,7 @@
     D.text(ctx, 'salt · stamina · time', 788, 406, 14.5, '#5f3c1f', 'center', '700');
     D.text(ctx, 'never nothing', 788, 430, 16, '#c94f36', 'center', '800');
     D.text(ctx, '— Anselma', 788, 454, 13.5, '#9a6b14', 'center', '700');
+    D.foreground(ctx, W, H, 303);
     /* Panels. */
     D.ruleBanner(ctx, W, 40, 41);
     D.hudChip(ctx, 16, 82, {
@@ -232,11 +235,25 @@
       { x: 420, y: 540, w: 112 }, { x: 510, y: 470, w: 82 },
       { x: 600, y: 414, w: 58 }, { x: 700, y: 368, w: 40 }
     ], 1);
+    /* The six letter keepers stand in a row across the middle ground,
+       each named, in district colours — the journey made visible. */
+    var rowKeepers = [
+      ['Old Tomas', '#c94f36'], ['Anselma', '#e8b64c'], ['Ysolde', '#1f7a72'],
+      ['Ruel', '#5d8a3c'], ['Sabel', '#8c2f4a'], ['Uma', '#14666b']
+    ];
+    rowKeepers.forEach(function (k, i) {
+      var kx = 448 + i * 88;
+      D.keeper(ctx, kx, 482, 142, k[1], 'welcome');
+      D.routeLabel(ctx, kx, 322, k[0], '#5f3c1f', 13);
+    });
     /* Mara reading the last letter aloud with Ilya; cart beside her. */
     D.cart(ctx, 560, 600, 240, { wheelAngle: 2.1 });
     D.keeper(ctx, 660, 656, 248, '#14666b', 'welcome');
     D.routeLabel(ctx, 660, 392, 'Mere Keeper Ilya', '#0f4f49', 15);
     D.mara(ctx, 428, 682, 300, 'read');
+    /* Relics of the road in the near ground: 6 envelopes, bell, sack. */
+    D.journeyProps(ctx, 452, 528);
+    D.foreground(ctx, W, H, 404);
     D.routeLabel(ctx, 428, 366, 'Mara Venn — all 6 letters delivered', '#7e2a1a', 16);
     /* Panels: rule, remaining resources, journey map, final ledger. */
     D.ruleBanner(ctx, W, 40, 41);

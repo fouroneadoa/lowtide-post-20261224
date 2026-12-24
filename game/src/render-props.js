@@ -7,42 +7,29 @@
   'use strict';
   var SL = window.SL = window.SL || {};
   var D = SL.draw;
-
   function walls(ctx, x, y, w, h) {
     var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-    g.addColorStop(0, D.PAL.wall);
-    g.addColorStop(0.7, D.PAL.wallShade);
-    g.addColorStop(1, '#dcc096');
-    ctx.fillStyle = g;
+    g.addColorStop(0, D.PAL.wall); g.addColorStop(0.7, D.PAL.wallShade);
+    g.addColorStop(1, '#dcc096'); ctx.fillStyle = g;
     ctx.fillRect(x - w / 2, y - h, w, h);
     /* Salt tide-line stain at the base. */
-    ctx.fillStyle = 'rgba(168,95,74,0.5)';
-    ctx.fillRect(x - w / 2, y - h * 0.16, w, h * 0.16);
+    ctx.fillStyle = 'rgba(168,95,74,0.5)'; ctx.fillRect(x - w / 2, y - h * 0.16, w, h * 0.16);
   }
-
   function roof(ctx, x, y, w, h) {
     var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-    g.addColorStop(0, '#d2543f');
-    g.addColorStop(0.6, D.PAL.roof);
-    g.addColorStop(1, D.PAL.roofDark);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(x - w / 2 - w * 0.08, y);
-    ctx.lineTo(x, y - h);
-    ctx.lineTo(x + w / 2 + w * 0.08, y);
+    g.addColorStop(0, '#d2543f'); g.addColorStop(0.6, D.PAL.roof);
+    g.addColorStop(1, D.PAL.roofDark); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x - w / 2 - w * 0.08, y);
+    ctx.lineTo(x, y - h); ctx.lineTo(x + w / 2 + w * 0.08, y);
     ctx.closePath(); ctx.fill();
     /* Tile rows. */
-    ctx.strokeStyle = 'rgba(90,26,18,0.45)';
-    ctx.lineWidth = Math.max(1, w * 0.012);
+    ctx.strokeStyle = 'rgba(90,26,18,0.45)'; ctx.lineWidth = Math.max(1, w * 0.012);
     for (var i = 1; i < 4; i++) {
-      var t = i / 4;
-      ctx.beginPath();
-      ctx.moveTo(x - (w / 2 + w * 0.08) * (1 - t), y - h * t);
-      ctx.lineTo(x + (w / 2 + w * 0.08) * (1 - t), y - h * t);
+      var t = i / 4; ctx.beginPath();
+      ctx.moveTo(x - (w / 2 + w * 0.08) * (1 - t), y - h * t); ctx.lineTo(x + (w / 2 + w * 0.08) * (1 - t), y - h * t);
       ctx.stroke();
     }
   }
-
   function doorWindow(ctx, x, y, w, h) {
     ctx.fillStyle = '#5f3c1f';
     D.rr(ctx, x - w * 0.09, y - h * 0.52, w * 0.18, h * 0.52, w * 0.06); ctx.fill();
@@ -54,7 +41,6 @@
     ctx.strokeRect(x - w * 0.36, y - h * 0.72, w * 0.16, h * 0.22);
     ctx.strokeRect(x + w * 0.20, y - h * 0.72, w * 0.16, h * 0.22);
   }
-
   /* One landmark building, base centre (x,y), width w. */
   D.building = function (ctx, kind, x, y, w, hue) {
     var h = w * 0.72;
@@ -252,7 +238,6 @@
       D.flagPole(ctx, x - w * 0.58, y, w * 0.72, hue || D.PAL.flag);
     }
   };
-
   /* A wooden name sign on the horizon: landmark name + distance, the
      label a rider actually navigates by. */
   D.nameSign = function (ctx, x, y, name, km, scale) {
@@ -275,7 +260,6 @@
     ctx.fillStyle = '#5f3c1f';
     ctx.fillRect(x - 2.5 * scale, y + th / 2, 5 * scale, 26 * scale);
   };
-
   /* Route label painted on the ground ribbon itself: km + minutes. */
   D.routeLabel = function (ctx, x, y, text, colour, size) {
     ctx.font = '800 ' + size + 'px Georgia, serif';
@@ -287,7 +271,6 @@
     D.rr(ctx, x - tw / 2, y - th / 2, tw, th, th / 2); ctx.fill();
     D.text(ctx, text, x, y + 1, size, '#fff6e0', 'center', '800');
   };
-
   /* Salt pile: a white cone with a stamped flag, foreground dressing. */
   D.saltPile = function (ctx, x, y, w) {
     D.longShadow(ctx, x, y, w * 0.9, w * 0.11, 0.30);
@@ -308,7 +291,6 @@
     }
     D.flagPole(ctx, x, y - w * 0.54, w * 0.42, D.PAL.flag);
   };
-
   /* A row of district flags strung on a rope, for the gate frame. */
   D.flagBunting = function (ctx, x0, y0, x1, y1, colours) {
     ctx.strokeStyle = 'rgba(90,58,40,0.8)';
@@ -333,5 +315,85 @@
       ctx.moveTo(px, py); ctx.lineTo(px + 15, py); ctx.lineTo(px, py + 34);
       ctx.closePath(); ctx.fill();
     }
+  };
+  /* FOREGROUND layer: huge soft salt posts and sea-grass blades at the
+     bottom corners, out of focus against the sharp mid-ground — the
+     third depth layer, hand-drawn grain over everything. */
+  D.foreground = function (ctx, W, H, seed) {
+    var rnd = D.rng(seed || 777);
+    [[18, 1], [W - 30, -1]].forEach(function (corner) {
+      var cx = corner[0], dir = corner[1];
+      for (var i = 0; i < 3; i++) {
+        var px = cx + dir * i * 30, ph = (dir > 0 ? 150 : 210) - i * 38, pw = 26 - i * 5;
+        ctx.fillStyle = 'rgba(70,38,20,0.35)';
+        ctx.beginPath(); ctx.ellipse(px + 60, H - 6, 74, 13, 0, 0, Math.PI * 2); ctx.fill();
+        var g = ctx.createLinearGradient(px - pw / 2, 0, px + pw / 2, 0);
+        g.addColorStop(0, 'rgba(253,240,210,0.96)');
+        g.addColorStop(0.6, 'rgba(216,178,120,0.96)');
+        g.addColorStop(1, 'rgba(146,102,58,0.96)');
+        ctx.fillStyle = g;
+        D.rr(ctx, px - pw / 2, H - ph, pw, ph, pw / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(160,51,39,0.92)';
+        ctx.fillRect(px - pw / 2, H - ph + 26, pw, 15);
+        ctx.fillStyle = 'rgba(255,246,224,0.9)';
+        D.text(ctx, 'S', px, H - ph + 34, 13, '#fff6e0', 'center', '800');
+      }
+      for (var b = 0; b < 16; b++) {
+        var bx = cx + dir * rnd() * (dir > 0 ? 95 : 150), bh = (dir > 0 ? 55 : 90) + rnd() * (dir > 0 ? 95 : 170);
+        ctx.strokeStyle = b % 3 ? 'rgba(46,94,52,0.88)' : 'rgba(94,138,60,0.88)';
+        ctx.lineWidth = 5 + rnd() * 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx, H + 6);
+        ctx.quadraticCurveTo(bx + dir * 22, H - bh * 0.6, bx + dir * (36 + rnd() * 44), H - bh);
+        ctx.stroke();
+      }
+    });
+    /* Coarse salt grain across the near ground. */
+    for (var n = 0; n < 520; n++) {
+      var gy = H - Math.pow(rnd(), 1.6) * 190, gx = rnd() * W;
+      ctx.fillStyle = rnd() > 0.45 ? 'rgba(255,248,230,0.75)' : 'rgba(94,52,24,0.5)';
+      ctx.fillRect(gx, gy, 2.4 + rnd() * 4.4, 1.6 + rnd() * 2.4);
+    }
+  };
+  /* Journey relics for the trophy frame: six sealed envelopes in a row,
+     the tide bell, and a stamped salt sack — things with names. */
+  D.journeyProps = function (ctx, x, y) {
+    D.longShadow(ctx, x + 130, y + 26, 210, 17, 0.34);
+    for (var i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.translate(x + i * 47, y + Math.sin(i * 1.4) * 5);
+      ctx.rotate(-0.14 + i * 0.055);
+      ctx.fillStyle = i === 2 ? '#d8c9a8' : '#fff6e0';
+      D.rr(ctx, -21, -15, 42, 30, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(94,52,24,0.65)'; ctx.lineWidth = 1.6;
+      D.rr(ctx, -21, -15, 42, 30, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-21, -15); ctx.lineTo(0, 2); ctx.lineTo(21, -15); ctx.stroke();
+      if (i === 2) { ctx.fillStyle = 'rgba(15,133,120,0.55)';
+        ctx.beginPath(); ctx.ellipse(0, 9, 17, 6, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#b83a2e';
+      ctx.beginPath(); ctx.arc(0, 3, 6, 0, Math.PI * 2); ctx.fill();
+      D.text(ctx, 'S', 0, 3.5, 8, '#fff6e0', 'center', '800');
+      ctx.restore();
+    }
+    /* Tide bell on its post, dark-outlined so it reads on ochre pans. */
+    D.flagPole(ctx, x + 322, y + 34, 118, '#14666b');
+    ctx.fillStyle = '#e8b64c';
+    ctx.beginPath();
+    ctx.moveTo(x + 300, y - 44);
+    ctx.quadraticCurveTo(x + 322, y - 78, x + 344, y - 44);
+    ctx.lineTo(x + 350, y - 28); ctx.lineTo(x + 294, y - 28);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5e3418'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#8a5f10';
+    ctx.beginPath(); ctx.arc(x + 322, y - 23, 6, 0, Math.PI * 2); ctx.fill();
+    D.routeLabel(ctx, x + 322, y + 48, 'tide bell', '#14666b', 13);
+    /* Stamped salt sack. */
+    var sg = ctx.createLinearGradient(x + 352, 0, x + 404, 0);
+    sg.addColorStop(0, '#fdf3dc'); sg.addColorStop(1, '#dfc491');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(x + 378, y + 8, 27, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f8a80';
+    ctx.beginPath(); ctx.arc(x + 378, y + 8, 9, 0, Math.PI * 2); ctx.fill();
+    D.text(ctx, 'S', x + 378, y + 9, 12, '#fff6e0', 'center', '800');
   };
 })();

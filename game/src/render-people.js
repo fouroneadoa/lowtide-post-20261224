@@ -132,62 +132,65 @@
       if (pose !== 'stand') return;
       ctx.beginPath(); ctx.arc(hd[0] * u, hd[1] * u, 3.2 * u, 0, Math.PI * 2); ctx.fill();
     });
-    /* Head: warm skin, sunlit left cheek. */
-    var skin = ctx.createLinearGradient(-8 * u, 0, 8 * u, 0);
-    skin.addColorStop(0, '#f2c49b'); skin.addColorStop(1, '#d99a6d');
+    /* BRICK-RED scarf wrapped round neck and shoulders, tail down the
+       back — drawn BEFORE the head so it can never read as a beard. */
+    ctx.fillStyle = '#8c2a20';
+    ctx.beginPath();
+    ctx.moveTo(-10 * u, -78 * u);
+    ctx.quadraticCurveTo(-16 * u, -62 * u, -13 * u, -48 * u);
+    ctx.quadraticCurveTo(-7 * u, -52 * u, -6 * u, -70 * u);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a33327';
+    ctx.beginPath(); ctx.ellipse(0, -77 * u, 10.5 * u, 4.6 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c94f36';
+    ctx.beginPath(); ctx.ellipse(-2 * u, -78.6 * u, 8 * u, 2.6 * u, -0.08, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,20,14,0.65)'; ctx.lineWidth = 1.3 * u;
+    ctx.beginPath(); ctx.ellipse(0, -76.4 * u, 10 * u, 4 * u, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+    /* Neck, then a clear young face: bright skin, chin above the scarf. */
+    ctx.fillStyle = '#e8a87c'; ctx.fillRect(-2.6 * u, -82 * u, 5.2 * u, 6 * u);
+    var skin = ctx.createLinearGradient(-9 * u, 0, 9 * u, 0);
+    skin.addColorStop(0, '#ffd9b0'); skin.addColorStop(0.6, '#f2c49b'); skin.addColorStop(1, '#e0a173');
     ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.arc(0, -88 * u, 9.5 * u, 0, Math.PI * 2); ctx.fill();
-    /* Hair: dark braid over the shoulder, wind-blown strands right. */
-    ctx.fillStyle = '#3a2417';
+    ctx.beginPath(); ctx.ellipse(0, -89 * u, 8.6 * u, 9.6 * u, 0, 0, Math.PI * 2); ctx.fill();
+    /* BLACK hair: high bun + swept fringe + side locks framing the face. */
+    ctx.fillStyle = '#1e120a';
+    ctx.beginPath(); ctx.arc(-1 * u, -100.5 * u, 5.2 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c94f36';
+    ctx.beginPath(); ctx.arc(-1 * u, -100.5 * u, 1.9 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e120a';
     ctx.beginPath();
-    ctx.arc(0, -89.5 * u, 9.6 * u, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.quadraticCurveTo(4 * u, -93.5 * u, 0, -93 * u);
-    ctx.quadraticCurveTo(-5 * u, -93.5 * u, -9.4 * u, -90.5 * u);
+    ctx.ellipse(0, -94.5 * u, 9 * u, 6.4 * u, 0, Math.PI, Math.PI * 2);
+    ctx.quadraticCurveTo(6 * u, -90.5 * u, 2 * u, -92.5 * u);
+    ctx.quadraticCurveTo(-4 * u, -90 * u, -9 * u, -93 * u);
     ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-8.4 * u, -87 * u, 2.5 * u, 7.5 * u, 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8.4 * u, -87.5 * u, 2.3 * u, 6.8 * u, -0.1, 0, Math.PI * 2); ctx.fill();
+    /* Face: big eyes with lashes, nose, small mouth — a 17-year-old girl. */
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(3.2 * u, -88.4 * u, 1.9 * u, 2.3 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(7.4 * u, -88.4 * u, 1.7 * u, 2.1 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#241407';
+    ctx.beginPath(); ctx.arc(3.8 * u, -88.2 * u, 1.25 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(7.9 * u, -88.2 * u, 1.15 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(4.2 * u, -88.9 * u, 0.42 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8.3 * u, -88.9 * u, 0.38 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#241407'; ctx.lineWidth = 1.25 * u; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(-8.6 * u, -84 * u, 2.6 * u, 6.5 * u, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#3a2417';
-    ctx.lineWidth = 4.6 * u;
-    ctx.beginPath();
-    ctx.moveTo(7 * u, -84 * u);
-    ctx.quadraticCurveTo(13 * u, -72 * u, 11 * u, -60 * u);
+    ctx.moveTo(1.2 * u, -90.2 * u); ctx.quadraticCurveTo(3.4 * u, -91.4 * u, 5.4 * u, -90.2 * u);
+    ctx.moveTo(5.8 * u, -90.2 * u); ctx.quadraticCurveTo(7.6 * u, -91.3 * u, 9.2 * u, -90.1 * u);
+    ctx.moveTo(1.4 * u, -92.6 * u); ctx.lineTo(5.2 * u, -93.2 * u);
+    ctx.moveTo(6 * u, -93.2 * u); ctx.lineTo(9.2 * u, -92.6 * u);
     ctx.stroke();
-    ctx.fillStyle = '#e8b64c';
-    ctx.beginPath(); ctx.arc(11 * u, -59 * u, 2.4 * u, 0, Math.PI * 2); ctx.fill();
-    /* Face: determined eyes looking right, toward the road ahead. */
-    ctx.fillStyle = '#2b1d12';
-    ctx.beginPath(); ctx.arc(3.4 * u, -88 * u, 1.15 * u, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(7.6 * u, -88 * u, 1.15 * u, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(43,29,18,0.8)';
-    ctx.lineWidth = 1.1 * u;
+    ctx.strokeStyle = '#c97e52'; ctx.lineWidth = 1.15 * u;
     ctx.beginPath();
-    ctx.moveTo(1.6 * u, -91 * u); ctx.lineTo(5 * u, -91.6 * u);
-    ctx.moveTo(6 * u, -91.6 * u); ctx.lineTo(9.2 * u, -91 * u);
+    ctx.moveTo(5.8 * u, -87.6 * u); ctx.lineTo(5 * u, -84.9 * u); ctx.lineTo(6.4 * u, -84.6 * u);
     ctx.stroke();
-    ctx.strokeStyle = '#a34a3a';
-    ctx.beginPath();
-    ctx.arc(5.4 * u, -82.6 * u, 2.6 * u, Math.PI * 0.15, Math.PI * 0.8);
-    ctx.stroke();
-    /* Cheek flush from the cold morning. */
-    ctx.fillStyle = 'rgba(217,110,90,0.45)';
-    ctx.beginPath(); ctx.ellipse(-3 * u, -84.5 * u, 3 * u, 1.9 * u, 0, 0, Math.PI * 2); ctx.fill();
-    /* Turmeric scarf, flying right. */
-    ctx.fillStyle = '#e8b64c';
-    ctx.beginPath();
-    ctx.ellipse(0, -79.5 * u, 7.4 * u, 2.9 * u, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(6 * u, -80 * u);
-    ctx.quadraticCurveTo(20 * u, -80 * u, 31 * u, -71 * u);
-    ctx.quadraticCurveTo(19 * u, -70 * u, 8 * u, -76 * u);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c98a1b';
-    ctx.beginPath();
-    ctx.moveTo(6 * u, -77 * u);
-    ctx.quadraticCurveTo(22 * u, -79 * u, 34 * u, -74.6 * u);
-    ctx.quadraticCurveTo(20 * u, -72.6 * u, 8 * u, -74.4 * u);
-    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#b23a2e'; ctx.lineWidth = 1.6 * u;
+    ctx.beginPath(); ctx.arc(5 * u, -83.4 * u, 2.3 * u, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+    ctx.fillStyle = 'rgba(232,110,90,0.55)';
+    ctx.beginPath(); ctx.ellipse(-2.6 * u, -84.8 * u, 3.1 * u, 2 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8.6 * u, -84.8 * u, 2.2 * u, 1.7 * u, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
 
