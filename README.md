@@ -69,6 +69,9 @@ Screenshot scenes render from the same engine:
   - `src/panels.js` — live HUD, saturated minimap, price panel,
     ledger panels, the law banner
   - `src/scenes-v3.js` — cover / climax / gate / trophy frames
+  - `src/cover-v337-cart-arms-eyes.js` — v3.37 overlay: the salt cart
+    fully exposed (260 px, no card over it), Mara's bent arm gripping
+    the shaft at (542,540), profile eyes for Ysolde and Anselma
   - `src/play.js` — playable loop: ride, choose a priced route,
     beat the tide, deliver the letters; generated WebAudio bells
 - `screenshots/` — four 1280×720 renders from the game
