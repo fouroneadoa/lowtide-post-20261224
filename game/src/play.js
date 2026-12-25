@@ -87,14 +87,14 @@
     G.sceneCover(c, state);
     /* live HUD over the cover's */
     var hh = 12 - Math.floor(Math.max(0, S.tideMins) / 60);
-    var mm = 40 - (Math.max(0, S.tideMins) % 60);
+    var mm = 40 - (Math.floor(Math.max(0, S.tideMins)) % 60);
     if (mm < 0) { mm += 60; hh -= 1; }
     var clock = hh + ':' + (mm < 10 ? '0' : '') + mm;
     G.hud(c, {
       left: 'Letter ' + S.letter + ' of 6 · ' + clock,
-      mid: S.msg.length > 58 ? S.msg.slice(0, 58) + '…' : S.msg,
+      mid: S.msg.length > 44 ? S.msg.slice(0, 44) + '…' : S.msg,
       right: 'score ' + S.score + ' · salt ' + S.salt + ' · stam ' + S.stam +
-             ' · tide ' + Math.max(0, S.tideMins) + ' min'
+             ' · tide ' + Math.floor(Math.max(0, S.tideMins)) + ' min'
     });
     if (S.tideMins <= 0 && S.mode !== 'done') {
       G.stamp(c, 470, 360, 'THE TIDE TOOK THE ROAD — R to retry', '#a63d2c', -0.06);
