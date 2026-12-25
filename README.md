@@ -69,9 +69,13 @@ Screenshot scenes render from the same engine:
   - `src/panels.js` — live HUD, saturated minimap, price panel,
     ledger panels, the law banner
   - `src/scenes-v3.js` — cover / climax / gate / trophy frames
-  - `src/cover-v337-cart-arms-eyes.js` — v3.37 overlay: the salt cart
-    fully exposed (260 px, no card over it), Mara's bent arm gripping
-    the shaft at (542,540), profile eyes for Ysolde and Anselma
+  - `src/cover-v339-world.js` / `cover-v339-figures.js` /
+    `cover-v339-scenes.js` — v3.39 overlay: the three priced routes
+    drawn as perspective ribbons ON the ground converging on the
+    landmark (chevrons flat on the road, price badges pinned into
+    the road edge), foreground salt/reed mass in both corners,
+    continuous terrain with no patch behind Mara, cart in four
+    lived states, keepers in profile with one shared eye
   - `src/play.js` — playable loop: ride, choose a priced route,
     beat the tide, deliver the letters; generated WebAudio bells
 - `screenshots/` — four 1280×720 renders from the game
